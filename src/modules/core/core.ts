@@ -3,6 +3,23 @@ import { DOM } from "../dom";
 import { geometry } from "../geometry";
 import type { DOMMethods, GeometryMethods } from "../../utils/types";
 
+export type SelectorInput = string | HTMLElement | HTMLElement[];
+export type CreationAttributes = Record<string, string>;
+
+type EventMethods = typeof eventManager;
+
+// These signatures describe the methods installed by the runtime dispatcher.
+interface Core extends Omit<DOMMethods, "css">,
+  Omit<GeometryMethods, "scrollTop" | "scrollLeft">, EventMethods {
+  css(property: string): string;
+  css(property: string, value: string, important?: boolean | string): Core;
+  css(properties: Record<string, string>): Core;
+  scrollTop(): number;
+  scrollTop(value: number): Core;
+  scrollLeft(): number;
+  scrollLeft(value: number): Core;
+}
+
 /**
  * Core functionality of the library.
  */
@@ -13,7 +30,7 @@ class Core {
   DOM: DOMMethods; // DOM manipulation reference
   geometry: GeometryMethods;
 
-  constructor(selector: string | HTMLElement | HTMLElement[], attributes?: Record<string, string>) {
+  constructor(selector: SelectorInput, attributes?: CreationAttributes) {
     try {
       if (typeof selector === "string") {
         const tagMatch: RegExpMatchArray | null = selector.match(/^<(\w+)>$/);
@@ -45,7 +62,7 @@ class Core {
         throw new Error("No elements found for the given selector.");
       }
     } catch (error) {
-      if (process.env.NODE_ENV === "development") {
+      if (typeof process !== "undefined" && process.env.NODE_ENV === "development") {
         console.error("Error in Core constructor:", error);
       }
       this.elements = [];
@@ -70,64 +87,32 @@ class Core {
       enumerable: false, // Keeps it from appearing in `for...in`
     });
 
-    // Proxy to handle delegation of method calls
+    // Invoke module methods with the proxy as `this`, preserving getters and chains.
     return new Proxy(this, {
-      get(target: Core, prop: string | symbol): unknown {
-        // Check if the method exists in the DOM module
-        if (typeof prop === "string" && prop in DOM) {
-          return (...args: unknown[]): Core => {
-            // Call the DOM method with the current instance's elements
-            if (prop in DOM) {
-              (DOM[prop as keyof typeof DOM] as (...args: unknown[]) => void).apply(target, args);
+      get(target: Core, prop: string | symbol, receiver: Core): unknown {
+        for (const module of [DOM, eventManager, geometry]) {
+          if (Object.prototype.hasOwnProperty.call(module, prop)) {
+            const method: unknown = Reflect.get(module, prop);
+            if (typeof method === "function") {
+              return (...args: unknown[]): unknown => Reflect.apply(method, receiver, args);
             }
-            return target;  // Keep chainability by returning the instance
-          };
+          }
         }
-
-        // Check if the method exists in the eventManager module
-        if (typeof prop === "string" && prop in eventManager) {
-          return (...args: unknown[]): Core => {
-            // Call the eventManager method with the current instance's elements
-            (eventManager[prop as keyof typeof eventManager] as (...args: unknown[]) => void).apply(target, args);
-            return target;  // Keep chainability by returning the instance
-          };
-        }
-
-        // Check if the method exists in the Geometry module
-        if (typeof prop === "string" && prop in geometry) {
-          return function (...args: unknown[]): number | Core {
-            // Call the Geometry method with the current instance's elements
-            const geometryMethod: ((...args: unknown[]) => number | undefined) | undefined =
-              geometry[prop as keyof typeof geometry] as ((...args: unknown[]) => number | undefined) | undefined;
-            if (!geometryMethod) {
-              throw new Error(`Method ${String(prop)} is not compatible with the expected signature.`);
-            }
-
-            // If there are arguments, execute the method and return the Core instance (for chainability)
-            if (args.length > 0) {
-              geometryMethod.apply(target, args);
-              return target; // Return Core instance for chainability
-            }
-
-            // If no arguments, return the value (for getting a value like scrollTop)
-            const result: number | undefined = geometryMethod.apply(target, args);
-            return result === undefined ? target : result;
-          };
-        }
-
-
-        // If the method doesn't exist in any module, return the default behavior
-        return target[prop as keyof Core];
+        return Reflect.get(target, prop, receiver);
       }
     });
   }
 
   // Get data
+  data(): Record<string, string | undefined> | this;
+  data(name: string): string | undefined;
+  data(name: string, value: string | null): this;
+  data(values: Record<string, string | null>): this;
   data(
     name?: string | Record<string, string | null>,
     value?: string | null
   ): string | undefined | this | Record<string, string | undefined> {
-    if (!this.exists()) return name === undefined ? this : undefined;
+    if (!this.exists()) return typeof name === "string" && value === undefined ? undefined : this;
 
     const firstElement: HTMLElement = this.elements[0];
 
@@ -237,6 +222,8 @@ class Core {
   }
 
   // Get or set an attribute
+  attr(name: string): string;
+  attr(name: string, value: string): this;
   attr(name: string, value?: string): this | string {
     if (value === undefined) {
       return this.elements[0]?.getAttribute(name) ?? "";
@@ -255,7 +242,7 @@ class Core {
 
   text(text?: string): string | this {
     if (!this.elements.length) {
-      return "";
+      return text === undefined ? "" : this;
     }
 
     // If text is provided, set it (validate that text is not null or undefined)
@@ -351,6 +338,9 @@ class Core {
     return $(siblingElements);
   }
 
+  get(index: number, core?: true): Core;
+  get(index: number, core: false): HTMLElement | undefined;
+  get(index: number, core: boolean): HTMLElement | Core | undefined;
   get(index: number, core: boolean = true): HTMLElement | Core | undefined {
     if (core) {
       return $(this.elements[index]);
@@ -364,7 +354,9 @@ class Core {
     return $(element);
   }
 
-  id(identifier?: string): string | boolean | undefined {
+  id(): string;
+  id(identifier: string): string | boolean;
+  id(identifier?: string): string | boolean {
     if (identifier !== null && identifier !== undefined && identifier !== "") {
       return this.elements[0].id === identifier;
     } else {
@@ -415,7 +407,7 @@ class Core {
 }
 
 // Exporting a function similar to `jQuery()`
-export function $(selector: string | HTMLElement | HTMLElement[], attributes?: Record<string, string>): Core {
+export function $(selector: SelectorInput, attributes?: CreationAttributes): Core {
   return new Core(selector, attributes);
 }
 

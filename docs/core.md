@@ -1,5 +1,8 @@
 # Core Module Documentation
 
+See the [public API contract](modules/core.md#public-factory-and-return-types) for
+selector inputs, typed delegated methods, return values, and empty selections.
+
 The **Core Module** is the foundation of QuokkaJS, providing essential functionality for DOM manipulation, element selection, and data handling. It is designed to be lightweight, intuitive, and type-safe, making it a powerful tool for modern web development.
 
 ---
@@ -37,13 +40,13 @@ The **Core Module** provides a jQuery-like API with modern enhancements, powered
 To use the Core Module, install QuokkaJS via npm:
 
 ```bash
-npm install quokkajs
+npm install quokka-toolkit
 ```
 
 Then, import the `$` function in your project:
 
 ```typescript
-import { $ } from "quokkajs";
+import { $ } from "quokka-toolkit";
 ```
 
 ---
@@ -65,7 +68,8 @@ The `$` function initializes a `Core` instance. It accepts:
 const $divs = $("div");
 
 // Initialize with an HTMLElement
-const $element = $(document.getElementById("myElement"));
+const element = document.getElementById("myElement");
+const $element = element ? $(element) : $([]);
 
 // Create a new element with attributes
 const $newDiv = $("<div>", { id: "newDiv", text: "Hello, World!" });
