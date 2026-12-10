@@ -55,16 +55,16 @@ class Utilities {
     limit: number
   ): (...args: T) => void {
     let lastFunc: ReturnType<typeof setTimeout>;
-    let lastRan: number;
+    let lastRan: number | undefined;
 
     return (...args: T) => {
-      if (!lastRan) {
+      if (lastRan === undefined) {
         func(...args);
         lastRan = Date.now();
       } else {
         clearTimeout(lastFunc);
         lastFunc = setTimeout(() => {
-          if (Date.now() - lastRan >= limit) {
+          if (lastRan !== undefined && Date.now() - lastRan >= limit) {
             func(...args);
             lastRan = Date.now();
           }
@@ -271,7 +271,7 @@ class Utilities {
     try {
       const url = new URL(urlString);
 
-      const queryParams: QueryParams = {};
+      const queryParams: QueryParams = Object.create(null);
       for (const [key, value] of url.searchParams.entries()) {
         if (queryParams[key] === undefined) {
           queryParams[key] = value;
@@ -318,10 +318,8 @@ class Utilities {
           isLocalhost: ["localhost", "127.0.0.1", "::1"].includes(url.hostname),
           isIPAddress: /^[\d.]+$/.test(url.hostname),
           normalized: (() => {
-            const sortedParams = [...url.searchParams.entries()]
-              .sort(([a], [b]) => a.localeCompare(b))
-              .map(([k, v]) => `${k}=${v}`)
-              .join("&");
+            const sortedParams = new URLSearchParams([...url.searchParams.entries()]
+              .sort(([a], [b]) => a.localeCompare(b))).toString();
             return `${url.origin}${url.pathname.replace(/\/$/, "")}${
               sortedParams ? `?${sortedParams}` : ""
             }`;

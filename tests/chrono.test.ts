@@ -1,7 +1,9 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Chrono } from "@modules/chrono";
 
 describe("Chrono", () => {
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date("2024-01-01T00:00:00Z")); });
+  afterEach(() => { vi.useRealTimers(); });
   test("addMinutes returns correct Date in the future", () => {
     const now = Date.now();
     const result = Chrono.addMinutes(10, now);
@@ -116,4 +118,35 @@ describe("Chrono", () => {
     expect(justExpiredFormatted).toBe("Expired just now");
   });
 
+});
+
+
+describe("Chrono deterministic boundaries", () => {
+  test("handles Date/timestamp inputs, zero/negative/fractional offsets without mutation", () => {
+    const base = new Date(10000);
+    expect(Chrono.addMinutes(-0.5, base).getTime()).toBe(-20000);
+    expect(Chrono.addMilliseconds(0, base).getTime()).toBe(10000);
+    expect(Chrono.isExpired(base, new Date(10000))).toBe(true);
+    expect(Chrono.isExpired(10001, base)).toBe(false);
+    expect(Chrono.timeLeft(base, "ms", new Date(10001))).toBe(0);
+    expect(base.getTime()).toBe(10000);
+  });
+  test("reports signed expiry differences and floors each total unit", () => {
+    expect(Chrono.getExpiryDiff(0, 90061001)).toEqual({ diff: -90061001, isExpired: true, days: 1, hours: 25, minutes: 1501, seconds: 90061 });
+    expect(Chrono.getExpiryDiff(0, 0)).toEqual({ diff: 0, isExpired: true, days: 0, hours: 0, minutes: 0, seconds: 0 });
+    expect(Chrono.expiresInMinutes(119999, 0)).toBe(1);
+    expect(Chrono.expiresInHours(7199999, 0)).toBe(1);
+    expect(Chrono.expiresInDays(172799999, 0)).toBe(1);
+  });
+  test.each([[86400000, "day"], [3600000, "hour"], [60000, "minute"], [1000, "second"]])("formats exact %s boundaries", (duration, unit) => {
+    expect(Chrono.formatExpiry(duration, 0)).toBe(`Expires in 1 ${unit}`);
+    expect(Chrono.formatExpiry(duration * 2, 0)).toBe(`Expires in 2 ${unit}s`);
+    expect(Chrono.formatExpiry(0, duration)).toBe(`Expired 1 ${unit} ago`);
+    expect(Chrono.formatExpiry(0, duration * 2)).toBe(`Expired 2 ${unit}s ago`);
+  });
+  test("subsecond and equality formatting are exact", () => {
+    expect(Chrono.formatExpiry(1, 0)).toBe("Expires just now");
+    expect(Chrono.formatExpiry(0, 0)).toBe("Expired just now");
+    expect(Chrono.formatExpiry(0, 999)).toBe("Expired just now");
+  });
 });

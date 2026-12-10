@@ -1,14 +1,11 @@
 import { describe, expect, beforeEach, test } from "vitest"
 import { Core, $ } from "@modules/core"
-import { basicChecks, createElement, setDOM } from "@test-helpers/utils"
+import { createElement, setDOM } from "@test-helpers/utils"
 
 describe("Core Module", () => {
   beforeEach(setDOM)
 
   describe('Main function: $', () => {
-    test('type of $ should be a function', () => {
-      expect(typeof $).toBe('function')
-    })
 
     test('should be able to work with tag selectors', () => {
       expect($('div').exists()).toBe(true)
@@ -37,11 +34,12 @@ describe("Core Module", () => {
       })
 
       test('should be able to work with :is', () => {
-
+        expect($(':is(#test, #parent)').map(element => element).length).toBe(2);
       })
 
       test('should be able to work with :not', () => {
-
+        expect($('.child:not(:first-child)').map(element => element).length).toBe(2);
+        expect($('.child:not(:first-child)').first().text()).toBe('Middle');
       })
     })
 
@@ -59,53 +57,36 @@ describe("Core Module", () => {
   })
 
   describe('Function: each()', () => {
-    const $divs: Core = $('div');
-    let count: number = 0;
-
-    test('each() should be a function', () => {
-      expect(typeof $('div').each).toBe('function');
+    test('iterates every current fixture element in order and preserves the chain', () => {
+      const selection = $('div');
+      expect(selection.length).toBe(4);
+      const seen: HTMLElement[] = [];
+      const indexes: number[] = [];
+      expect(selection.each((element, index) => {
+        seen.push(element);
+        indexes.push(index);
+      })).toBe(selection);
+      expect(seen).toEqual(Array.from(document.querySelectorAll('div')));
+      expect(indexes).toEqual([0, 1, 2, 3]);
     });
 
-    test('each() should iterate over all selected elements', () => {
-
-      $divs.each(() => {
-        count++; // Increment count for each iteration
-      });
-
-      // Ensure each() loops over the correct number of divs
-      expect(count).toBe($divs.length);
+    test('passes the current element explicitly to ordinary callbacks', () => {
+      const selection = $('div');
+      const seen: HTMLElement[] = [];
+      selection.each(function visit(element) { seen.push(element); });
+      expect(seen).toHaveLength(4);
+      expect(seen[0]).toBe(selection[0]);
     });
 
-    test('each() should have access to the current element via "this"', () => {
-
-      $divs.each(function (this: HTMLElement) {
-        // "this" should refer to the current element in the loop
-        expect(this).toBe($divs[count]);
-      });
+    test('empty selections invoke no callbacks', () => {
+      let calls = 0;
+      const selection = $('.missing');
+      expect(selection.each(() => { calls++; })).toBe(selection);
+      expect(calls).toBe(0);
     });
-
-    test('each() should correctly pass arguments to the callback function', () => {
-      const $divs: Core = $('div');
-      let passedIndex: number = -1;
-      let passedElement: HTMLElement | null = null;
-
-      $divs.each((element: HTMLElement, index: number): void => {
-        passedIndex = index;
-        passedElement = element;
-      });
-
-      // Ensure the index and element are passed correctly
-      expect(passedIndex).toBeGreaterThanOrEqual(0);
-      expect(passedElement).not.toBeNull();
-    });
-
   });
 
   describe('Function: map()', () => {
-    test('map() should be a function', () => {
-      const $divs: Core = $('div');
-      expect(typeof $divs.map).toBe('function');
-    });
 
     test('map() should return a new Core instance', () => {
       const $divs: Core = $('div');
@@ -152,11 +133,6 @@ describe("Core Module", () => {
   });
 
   describe('Function: filter()', () => {
-    test('filter() should be a function', () => {
-      const $divs: Core = $('div');
-
-      expect(typeof $divs.filter).toBe('function');
-    });
 
     test('filter() should return a new Core instance', () => {
       const $divs: Core = $('div');
@@ -193,9 +169,6 @@ describe("Core Module", () => {
   });
 
   describe('Function: first()', () => {
-    test('first() should be a function', () => {
-      expect(typeof $('div').first).toBe('function');
-    });
 
     test('first() should return a Core instance', () => {
       const $divs: Core = $('div');
@@ -222,9 +195,6 @@ describe("Core Module", () => {
   });
 
   describe('Function: last()', () => {
-    test('last() should be a function', () => {
-      expect(typeof $('div').last).toBe('function');
-    });
 
     test('last() should return a Core instance', () => {
       const $divs: Core = $('div');
@@ -250,9 +220,6 @@ describe("Core Module", () => {
   });
 
   describe('Function: isEmpty()', () => {
-    test('isEmpty() should be a function', () => {
-      expect(typeof $('div').isEmpty).toBe('function');
-    });
 
     test('isEmpty() should return true for empty selection', () => {
       const emptyDivs: Core = $('non-existent-selector');
@@ -266,9 +233,6 @@ describe("Core Module", () => {
   });
 
   describe('Function: exists()', () => {
-    test('exists() should be a function', () => {
-      expect(typeof $('div').exists).toBe('function');
-    });
 
     test('exists() should return false for empty selection', () => {
       const emptyDivs: Core = $('non-existent-selector');
@@ -282,9 +246,6 @@ describe("Core Module", () => {
   });
 
   describe('Function: add()', () => {
-    test('add() should be a function', () => {
-      expect(typeof $('div').add).toBe('function');
-    });
 
     test('add() should add new elements to the selection', () => {
       const $divs: Core = $('div');
@@ -331,9 +292,6 @@ describe("Core Module", () => {
   });
 
   describe('Function: remove()', () => {
-    test('remove() should be a function', () => {
-      expect(typeof $('div').remove).toBe('function');
-    });
 
     test('remove() should return a Core instance', () => {
       const $divs: Core = $('div');
@@ -359,9 +317,6 @@ describe("Core Module", () => {
   });
 
   describe('Function: attr()', () => {
-    test('attr() should be a function', () => {
-      expect(typeof $('div').attr).toBe('function');
-    });
 
     test('attr() should return the correct attribute value when getting an attribute', () => {
       const $test: Core = $('#test');
@@ -394,9 +349,6 @@ describe("Core Module", () => {
   });
 
   describe('Function: removeAttr()', () => {
-    test('removeAttr() should be a function', () => {
-      expect(typeof $('div').removeAttr).toBe('function');
-    })
 
     test('removeAttr() should remove the specified attribute', () => {
       const $div: Core = $('#test');
@@ -410,11 +362,6 @@ describe("Core Module", () => {
   })
 
   describe('Function: data()', () => {
-    test('data() should be a function', () => {
-      const $div: Core = $('#test');
-
-      expect(typeof $div.data).toBe('function');
-    });
 
     test('should retrieve all data attributes as an object', () => {
       const $div: Core = $('#test');
@@ -487,9 +434,6 @@ describe("Core Module", () => {
   })
 
   describe('Function: text()', () => {
-    test('text() should be a function', () => {
-      expect(typeof $('div').text).toBe('function');
-    });
 
     test('should return the text of a selection', () => {
       expect($('span:first-child').text()).toBe('First');
@@ -532,22 +476,9 @@ describe("Core Module", () => {
 
   });
 
-  describe('Function: html()', () => {
-    test('html() should be a function', () => {
-      expect(typeof $('div').html).toBe('function')
-    })
-  })
 
-  describe('Function: val()', () => {
-    test('val() should be a function', () => {
-      expect(typeof $('div').val).toBe('function')
-    })
-  })
 
   describe('Property: length()', () => {
-    test('length should be a number', () => {
-      expect(typeof $('div').length).toBe('number')
-    })
 
     test('length should be equal to the number of elements selected', () => {
       expect($('div').length).toBe(4)
@@ -627,9 +558,6 @@ describe("Core Module", () => {
   })
 
   describe('Function: parents()', () => {
-    test('parents() should be a function', () => {
-      expect(typeof $('#test').parents).toBe('function');
-    });
 
     test('parents() should return a Core instance', () => {
       const $child: Core = $('.child:first-child');
@@ -649,9 +577,6 @@ describe("Core Module", () => {
   })
 
   describe('Function: siblings()', () => {
-    test('siblings() should be a function', () => {
-      expect(typeof $('#test').siblings).toBe('function');
-    });
 
     test('siblings() should return a Core instance', () => {
       const $child: Core = $('.child:first-child');
@@ -671,9 +596,6 @@ describe("Core Module", () => {
   })
 
   describe('Function: id()', () => {
-    test('id() should be a function', () => {
-      expect(typeof $('div').id).toBe('function');
-    });
 
     test('id() should return the id of the element', () => {
       expect($('#test').id()).toBe('test');
@@ -690,9 +612,6 @@ describe("Core Module", () => {
   })
 
   describe('Function: is()', () => {
-    test('is() should be a function', () => {
-      expect(typeof $('div').is).toBe('function');
-    });
 
     test('should return true for matching string selector', () => {
       const $singleElement: Core = $('#test');
@@ -746,9 +665,6 @@ describe("Core Module", () => {
   });
 
   describe('Function: classList()', () => {
-    test('classList() should be a function', () => {
-      expect(typeof $('div').classList).toBe('function');
-    });
 
     test('classList() should return the class list of the element', () => {
       const $div: Core = $('div:first-child');
@@ -767,9 +683,6 @@ describe("Core Module", () => {
   });
 
   describe('Function: find()', () => {
-    test('find() should be a function', () => {
-      expect(typeof $('#parent').find).toBe('function');
-    });
 
     test('find() should return a Core instance', () => {
       const $parent: Core = $('#parent');
@@ -793,11 +706,6 @@ describe("Core Module", () => {
     });
   })
 
-  describe('Function: directionalFade()', () => {
-    test('directionalFade() should be a function', () => {
-      expect(typeof $('#parent').DOM.directionalFade).toBe('function');
-    })
-  })
 
 
 })

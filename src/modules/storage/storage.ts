@@ -32,9 +32,20 @@ function parseStoredValue(raw: string | null): ParsedType {
     ) {
       return parsed;
     }
-    return null;
+    return raw;
   } catch {
     return raw;
+  }
+}
+
+function isExpiredStoredValue(raw: string | null): boolean {
+  if (raw === null) return false;
+  try {
+    const record: unknown = JSON.parse(raw);
+    return !!record && typeof record === "object" && "value" in record &&
+      "expiresAt" in record && typeof record.expiresAt === "number" && Date.now() > record.expiresAt;
+  } catch {
+    return false;
   }
 }
 
@@ -51,7 +62,7 @@ class QuokkaStorage {
       const key: string | null = store.key(i);
       if (!key) continue;
       const raw: string | null = store.getItem(key);
-      if (parseStoredValue(raw) === null && raw !== null) {
+      if (isExpiredStoredValue(raw)) {
         store.removeItem(key);
       }
     }
@@ -107,7 +118,7 @@ class QuokkaStorage {
       get: (key: string): object | ParsedType => {
         const raw: string | null = resolveStore().getItem(key);
         const parsed: ParsedType = parseStoredValue(raw);
-        if (parsed === null && raw !== null) {
+        if (parsed === null && isExpiredStoredValue(raw)) {
           resolveStore().removeItem(key);
         }
         return parsed;

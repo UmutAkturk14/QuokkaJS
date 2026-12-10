@@ -1,0 +1,130 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Geometry and animation browser checks</title>
+<style>
+  body { margin: 0; min-width: 2000px; min-height: 2500px; }
+  #results { position: fixed; bottom: 0; left: 0; }
+</style>
+<div id="fixture"></div>
+<pre id="results" data-status="running">Running</pre>
+<script type="module">
+import { $ } from '/core.js';
+
+const results = [];
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const close = (actual, expected) => assert(Math.abs(actual - expected) < 0.1, `Expected ${expected}, received ${actual}`);
+const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+const waitFor = async (condition, message) => {
+  const deadline = performance.now() + 3000;
+  while (!condition()) {
+    if (performance.now() > deadline) throw new Error(message);
+    await frame();
+  }
+};
+const fixture = html => { document.getElementById('fixture').innerHTML = html; };
+const test = async (name, check) => {
+  try { await check(); results.push({ name, passed: true }); }
+  catch (error) { results.push({ name, passed: false, error: String(error.stack ?? error) }); }
+  finally { window.scrollTo(0, 0); fixture(''); }
+};
+const boxes = () => {
+  fixture('<div style="position:absolute;left:40px;top:50px"><div id="box" style="position:absolute;left:20px;top:30px;width:100px;height:60px;padding:10px;border:2px solid;margin:3px 4px 5px 6px"></div></div>');
+  return $('#box');
+};
+const animated = () => {
+  fixture('<div class="animated" style="width:100px;height:40px;opacity:1"><div style="height:60px">content</div></div><div class="animated" style="width:100px;height:40px;opacity:1"><div style="height:60px">content</div></div>');
+  const selection = $('.animated');
+  assert(selection.length === 2, 'Missing animation targets');
+  return selection;
+};
+
+await test('Box getters distinguish content/padding, borders, and margins in real layout', () => {
+  const box = boxes();
+  close(box.width(), 120); close(box.innerWidth(), 120);
+  close(box.height(), 80); close(box.innerHeight(), 80);
+  close(box.outerWidth(), 124); close(box.outerHeight(), 84);
+  close(box.outerWidth(true), 134); close(box.outerHeight(true), 92);
+  const rect = box.rect();
+  assert(rect instanceof DOMRect, 'Expected native DOMRect');
+  close(rect.width, 124); close(rect.height, 84); close(rect.left, 66); close(rect.top, 83);
+});
+await test('Document offsets remain stable after scrolling and position is parent-relative', async () => {
+  const box = boxes();
+  close(box.position().left, 26); close(box.position().top, 33);
+  window.scrollTo(10, 20);
+  await waitFor(() => window.scrollY === 20 && window.scrollX === 10, 'Window did not scroll');
+  close(box.rect().top, 63); close(box.rect().left, 56);
+  close(box.offset().top, 83); close(box.offset().left, 66);
+  close(box.offsetTop(), 83); close(box.offsetLeft(), 66);
+  close(box.position().top, 33); close(box.position().left, 26);
+});
+await test('Scroll getters and setters operate on actual overflowing content and chain', () => {
+  fixture('<div id="scroll" style="width:100px;height:80px;overflow:auto"><div style="width:500px;height:700px"></div></div>');
+  const box = $('#scroll');
+  assert(box.scrollTop(42).scrollLeft(31) === box, 'Scroll setter lost the selection');
+  close(box.scrollTop(), 42); close(box.scrollLeft(), 31);
+  close(box.scrollWidth(), 500); close(box.scrollHeight(), 700);
+  box.scrollTop(0).scrollLeft(0); close(box.scrollTop(), 0); close(box.scrollLeft(), 0);
+});
+await test('Viewport checks include exact edges and reject partial overflow on every side', () => {
+  fixture('<div id="edge" style="position:fixed;left:0;top:0;width:20px;height:20px"></div>');
+  const box = $('#edge'), element = box[0];
+  assert(box.isInViewport(), 'Top-left edge should be inside');
+  element.style.left = `${innerWidth - 20}px`; element.style.top = `${innerHeight - 20}px`;
+  assert(box.isInViewport(), 'Bottom-right edge should be inside');
+  for (const [left, top] of [[-1, 0], [0, -1], [innerWidth - 19, 0], [0, innerHeight - 19]]) {
+    element.style.left = `${left}px`; element.style.top = `${top}px`;
+    assert(!box.isInViewport(), `Partial overflow accepted at ${left},${top}`);
+  }
+});
+await test('Zoom transitions interpolate rendered width and finish on every target', async () => {
+  const selection = animated();
+  close(selection.rect().width, 100);
+  await frame();
+  assert(selection.zoomIn(300, 1.5) === selection, 'Zoom lost chain');
+  await waitFor(() => selection.rect().width > 100.1, 'Zoom never started rendering');
+  assert(selection.rect().width < 149.9, 'No intermediate rendered zoom frame');
+  await waitFor(() => selection.elements.every(el => Math.abs(el.getBoundingClientRect().width - 150) < 0.1), 'Zoom did not finish on all targets');
+  selection.zoomOut(100);
+  await waitFor(() => selection.elements.every(el => Math.abs(el.getBoundingClientRect().width - 100) < 0.1), 'Zoom-out did not restore width');
+});
+await test('Fades hide after completion and restore visible rendered targets', async () => {
+  const selection = animated();
+  assert(selection.fadeOut(100) === selection, 'Fade lost chain');
+  assert(selection.elements.every(el => getComputedStyle(el).display !== 'none'), 'Fade hid synchronously');
+  await waitFor(() => selection.elements.every(el => getComputedStyle(el).display === 'none'), 'Fade-out never hid targets');
+  selection.fadeIn(100, true);
+  await waitFor(() => selection.elements.every(el => getComputedStyle(el).opacity === '1' && el.getBoundingClientRect().height > 0), 'Fade-in did not restore rendered targets');
+});
+await test('Vertical slides measure content and restore rendered heights', async () => {
+  const selection = animated();
+  assert(selection.slideUp(100) === selection, 'Slide lost chain');
+  await waitFor(() => selection.elements.every(el => getComputedStyle(el).display === 'none'), 'Slide-up did not hide targets');
+  selection.slideDown(100);
+  await waitFor(() => selection.elements.every(el => Math.abs(el.getBoundingClientRect().height - 60) < 0.1), 'Slide-down did not reach actual content height');
+});
+await test('Horizontal toggle reads computed transforms and restores visibility', async () => {
+  const selection = animated();
+  selection.slideXToggle(100);
+  await waitFor(() => selection.elements.every(el => getComputedStyle(el).visibility === 'hidden'), 'Horizontal slide did not hide');
+  selection.slideXToggle(100);
+  await waitFor(() => selection.elements.every(el => getComputedStyle(el).visibility === 'visible' && getComputedStyle(el).opacity === '1'), 'Horizontal toggle did not restore visibility');
+  close(selection.rect().left, 0);
+});
+await test('Shake finishes its frame loop and glow restores the original shadows', async () => {
+  const selection = animated();
+  assert(selection.shake(100, 4) === selection, 'Shake lost chain');
+  await waitFor(() => selection[0].style.transform.startsWith('translateX'), 'No shake frame');
+  await waitFor(() => selection.elements.every(el => getComputedStyle(el).transform === 'none'), 'Shake did not finish');
+  selection.css({ 'box-shadow': '1px 1px 2px rgb(255, 0, 0)', 'text-shadow': '1px 1px rgb(0, 0, 255)' });
+  const shadow = selection.css('box-shadow');
+  const started = performance.now();
+  selection.pulseGlow(100, 10);
+  assert(selection[0].style.boxShadow !== shadow, 'Glow never changed the shadow');
+  await waitFor(() => performance.now() - started >= 350 && selection.elements.every(el => getComputedStyle(el).boxShadow === shadow), 'Glow did not restore original shadow');
+});
+
+const output = document.getElementById('results');
+output.dataset.status = results.every(result => result.passed) ? 'passed' : 'failed';
+output.textContent = JSON.stringify({ passed: results.filter(result => result.passed).length, total: results.length, results });
+</script>
