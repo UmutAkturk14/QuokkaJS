@@ -1,1 +1,1 @@
-export type { HandlerEntry, EventMethods } from "@type/events/events";
+export type { HandlerEntry, HandlerRegistration, EventMethods, EventForName, DirectEventHandler, DelegatedEventHandler, EventCallback, ListenerOptions, RemovalOptions } from "@type/events/events";

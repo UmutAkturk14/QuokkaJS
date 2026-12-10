@@ -18,7 +18,7 @@ import { Storage } from "quokka-toolkit/storage";
 | `quokka-toolkit` | `$`, `Core`, `Storage`, `Chrono`, `Utilities`; types `SelectorInput`, `CreationAttributes` |
 | `quokka-toolkit/core` | `$`, `Core`; types `SelectorInput`, `CreationAttributes` |
 | `quokka-toolkit/dom` | `DOM` |
-| `quokka-toolkit/events` | `eventManager` |
+| `quokka-toolkit/events` | `eventManager` and event callback/option types |
 | `quokka-toolkit/geometry` | `geometry` |
 | `quokka-toolkit/animations` | Animation functions and `css` |
 | `quokka-toolkit/utilities` | `Utilities` singleton |

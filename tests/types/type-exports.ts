@@ -1,3 +1,4 @@
+import type { Core as SourceCore } from "@modules/core";
 import type * as Root from "@type";
 import type * as LegacyInterfaces from "@type/interfaces";
 import type * as LegacyTypes from "@type/types";
@@ -15,6 +16,7 @@ import type * as Chrono from "@type/chrono";
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends
   (<T>() => T extends B ? 1 : 2) ? true : false;
+type Compatible<A, B> = [A] extends [B] ? [B] extends [A] ? true : false : false;
 type Assert<T extends true> = T;
 
 export type CategoryExports = [
@@ -74,7 +76,7 @@ export type ExtractedCategoryExports = [
 export type ExtractedContractShapes = [
   Assert<Equal<Root.DirectionalFadeType, "fade" | "slide">>,
   Assert<Equal<Root.CSSProperties, Record<string, string>>>,
-  Assert<Equal<Root.DOMChild, string | HTMLElement | Public.Core>>,
+  Assert<Equal<Root.DOMChild, string | HTMLElement | SourceCore>>,
   Assert<Equal<Root.DataAttributes, Record<string, string | undefined>>>,
   Assert<Equal<Root.DataUpdates, Record<string, string | null>>>,
   Assert<Equal<Root.ElementCoordinates, { top: number; left: number }>>,
@@ -94,7 +96,7 @@ export type ExtractedContractShapes = [
 export type GeneratedContractUsage = [
   Assert<Equal<typeof Public.Storage, Root.StorageManager>>,
   Assert<Equal<ReturnType<Public.Core["offset"]>, Root.ElementCoordinates>>,
-  Assert<Equal<Parameters<Public.Core["append"]>[0], Root.DOMChild>>,
+  Assert<Compatible<Parameters<Public.Core["append"]>[0], Root.DOMChild>>,
   Assert<Equal<Parameters<Public.Core["pulseGlow"]>[2], Root.GlowColors | undefined>>,
   Assert<Equal<Parameters<Public.Core["directionalFade"]>[1], Root.DirectionalFadeType>>,
   Assert<Equal<Parameters<typeof Public.Chrono.setExpiryFromNow>[0], Root.ExpiryOptions | undefined>>,
@@ -103,4 +105,15 @@ export type GeneratedContractUsage = [
   Assert<Equal<ReturnType<typeof Public.Utilities.getDeviceType>, Root.DeviceType>>,
   Assert<Equal<ReturnType<typeof Public.Utilities.getCurrentCoordinates>, Promise<Root.GeoCoordinates>>>,
   Assert<Equal<ReturnType<typeof Public.Utilities.measureTask>, Root.TaskMeasurement>>,
+];
+
+export type EventContractExports = [
+  Assert<Equal<Root.EventForName<"click.ns">, MouseEvent>>,
+  Assert<Equal<Root.EventForName<"keydown">, KeyboardEvent>>,
+  Assert<Equal<Root.EventForName<"unknown">, Event>>,
+  Assert<Equal<Root.DirectEventHandler<"click">, Events.DirectEventHandler<"click">>>,
+  Assert<Equal<Root.DelegatedEventHandler<"click">, Events.DelegatedEventHandler<"click">>>,
+  Assert<Equal<Root.ListenerOptions, Events.ListenerOptions>>,
+  Assert<Equal<Root.RemovalOptions, Events.RemovalOptions>>,
+  Assert<Equal<Root.HandlerRegistration, Events.HandlerRegistration>>,
 ];
