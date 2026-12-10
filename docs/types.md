@@ -8,6 +8,7 @@ Reusable types and interfaces live under `src/utils/types/`, grouped by the modu
 | `dom` | DOM method signatures, child inputs, and CSS property maps |
 | `animations` | Glow colors and directional fade kinds |
 | `geometry` | Geometry method signatures and element coordinates |
+| `forms` | Form field inputs/results, serialization objects, and validation snapshots |
 | `events` | Event handler records and event method signatures |
 | `storage` | Storage entries, operations, key selectors, and parsed values |
 | `chrono` | Date inputs, time units, expiry options, and expiry results |

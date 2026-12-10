@@ -7,3 +7,4 @@ export type { WebStorageEntry, WebStorage, ParsedType, StorageKey, StorageManage
 export type { DateInput, TimeUnit, ExpiryOptions, ExpiryDiff } from "@type/chrono";
 export type { QueryParams, URLMeta, ParsedURL, ParseURLError, DebouncedFunction, TaskMeasurement, DeviceType, GeoCoordinates } from "@type/utilities";
 export type { PlainObject } from "@type/shared";
+export type { FormField, ValidatableField, FormFieldValue, FormFieldInput, FormValues, FormObject, FormSubmitter, FieldWriteOptions, FormValidationOptions, FormValidationError, FormValidationResult, FormMethods } from "@type/forms";

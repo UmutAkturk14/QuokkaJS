@@ -77,6 +77,21 @@ Delegated event handlers support dynamic descendants, namespaces, and listener o
 
 ESM and CommonJS module entries include matching declarations. See [package imports and browser requirements](docs/package-imports.md) for all entries, lazy storage access, and package validation.
 
+## Form utilities
+
+```ts
+import { Forms } from "quokka-toolkit/forms";
+
+const form = document.querySelector<HTMLFormElement>("#profile");
+if (form) {
+  Forms.populate(form, { displayName: "Ada", newsletter: true });
+  const data = Forms.serialize(form);
+  const { valid, errors } = Forms.validate(form);
+}
+```
+
+See [form utilities](docs/modules/forms.md) for native serialization, explicit field parsing, setter events, validation, and focused browser tests.
+
 ## **Local Development (For Contributors)**
 
 ### **1. Clone the Repository**
