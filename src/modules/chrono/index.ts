@@ -1,1 +1,1 @@
-export { Chrono } from './chrono';
+export { Chrono } from '@modules/chrono/chrono';

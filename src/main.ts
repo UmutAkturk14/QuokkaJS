@@ -1,9 +1,6 @@
-import { Core } from "./modules/core";
-import { Utilities } from "./modules/utilities";
-import { Storage } from "./modules/storage";
-import { Chrono } from "./modules/chrono/chrono";
+import { Core, Utilities, Storage, Chrono } from "@modules";
 
-export { $ } from "./modules/core";
-export type { SelectorInput, CreationAttributes } from "./modules/core";
+export { $ } from "@modules";
+export type { SelectorInput, CreationAttributes } from "@type/core";
 
 export { Core, Utilities, Storage, Chrono };

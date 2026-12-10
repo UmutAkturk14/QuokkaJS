@@ -1,1 +1,1 @@
-export * from "./eventManager"
+export * from "@modules/eventManager/eventManager"

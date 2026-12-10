@@ -1,14 +1,11 @@
 import { defineConfig } from "vitest/config";
-import path from 'path';
+import { importAliases } from './config/import-aliases.mjs';
 
 export default defineConfig({
   test: {
     environment: "jsdom",
   },
   resolve: {
-    alias: {
-      '@modules': path.resolve(__dirname, 'src/modules'),
-      '@utils': path.resolve(__dirname, 'src/utils'),
-    },
+    alias: importAliases,
   },
 });

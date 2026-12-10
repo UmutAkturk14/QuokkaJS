@@ -1,1 +1,1 @@
-export type { PlainObject } from "./shared";
+export type { PlainObject } from "@type/shared/shared";

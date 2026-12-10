@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { Chrono } from "../src/modules/chrono";
+import { Chrono } from "@modules/chrono";
 
 describe("Chrono", () => {
   test("addMinutes returns correct Date in the future", () => {

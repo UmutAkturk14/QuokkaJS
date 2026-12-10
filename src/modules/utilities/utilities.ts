@@ -7,8 +7,8 @@ import type {
   ParsedURL,
   ParseURLError,
   QueryParams,
-} from "../../utils/types/utilities";
-import type { PlainObject } from "../../utils/types/shared";
+} from "@type/utilities";
+import type { PlainObject } from "@type/shared";
 class Utilities {
   isTruthy(value: unknown): boolean {
     return !!value;

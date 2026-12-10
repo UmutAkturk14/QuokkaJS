@@ -1,2 +1,2 @@
-export { default as Storage } from './storage';
-export * from './storage';
+export { default as Storage } from '@modules/storage/storage';
+export * from '@modules/storage/storage';

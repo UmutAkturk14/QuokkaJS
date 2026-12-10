@@ -1,1 +1,1 @@
-export type { WebStorageEntry, WebStorage, ParsedType, StorageKey } from "./storage";
+export type { WebStorageEntry, WebStorage, ParsedType, StorageKey } from "@type/storage/storage";

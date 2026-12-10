@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "es2016",
+    "module": "esnext",
+    "moduleResolution": "node",
+    "strict": true,
+    "noEmit": true,
+    "types": []
+  },
+  "include": [
+    "tests/types/public-api.ts"
+  ]
+}

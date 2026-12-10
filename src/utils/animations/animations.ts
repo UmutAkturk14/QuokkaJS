@@ -1,6 +1,6 @@
-import type { Core } from "../../modules/core";
-import type { CSSProperties } from "../types/dom";
-import type { GlowColors } from "../types/animations";
+import type { Core } from "@modules/core";
+import type { CSSProperties } from "@type/dom";
+import type { GlowColors } from "@type/animations";
 
 function zoomIn(this: Core, duration: number = 600, scale: number = 1.2): Core {
   css.call(this, {
