@@ -3,7 +3,7 @@
 Use the root API or import a specific module to keep unrelated modules out of your application bundle:
 
 ```ts
-import { $, Core, Storage, Chrono, Utilities } from "quokka-toolkit";
+import { $, Core, Storage, Chrono, Utilities, Observers } from "quokka-toolkit";
 ```
 
 For individual modules:
@@ -15,7 +15,7 @@ import { Storage } from "quokka-toolkit/storage";
 
 | Package entry | Exports |
 | --- | --- |
-| `quokka-toolkit` | `$`, `Core`, `Storage`, `Chrono`, `Utilities`; types `SelectorInput`, `CreationAttributes` |
+| `quokka-toolkit` | `$`, `Core`, `Storage`, `Chrono`, `Utilities`, `Observers`; types `SelectorInput`, `CreationAttributes` |
 | `quokka-toolkit/core` | `$`, `Core`; types `SelectorInput`, `CreationAttributes` |
 | `quokka-toolkit/dom` | `DOM` |
 | `quokka-toolkit/events` | `eventManager` and event callback/option types |
@@ -24,6 +24,7 @@ import { Storage } from "quokka-toolkit/storage";
 | `quokka-toolkit/utilities` | `Utilities` singleton |
 | `quokka-toolkit/storage` | `Storage` singleton |
 | `quokka-toolkit/chrono` | `Chrono` class |
+| `quokka-toolkit/observers` | `Observers` and callback/option/cleanup types |
 
 Every entry supports ESM `import` and CommonJS `require`, with declarations for each format. TypeScript consumers can use NodeNext, Node16, or Bundler resolution to follow package export conditions.
 
@@ -36,7 +37,7 @@ CommonJS output uses `.cjs`; ESM output uses `.js` within this ESM package. Use 
 
 ## Browser requirements and storage timing
 
-All entries can be imported without DOM or storage globals. Chrono calculations and non-browser utility methods work in a non-browser process. Core construction and DOM, event, geometry, and animation operations need browser APIs. Utility methods involving location, devices, orientation, or geolocation need their corresponding browser APIs when called; for example, `getQueryParam` needs `window` only when its default URL is used.
+All entries can be imported without DOM or storage globals. Active observer subscriptions require the corresponding browser observer APIs; see [observer helpers](modules/observers.md). Chrono calculations and non-browser utility methods work in a non-browser process. Core construction and DOM, event, geometry, and animation operations need browser APIs. Utility methods involving location, devices, orientation, or geolocation need their corresponding browser APIs when called; for example, `getQueryParam` needs `window` only when its default URL is used.
 
 Importing `Storage` or reading `Storage.local`/`Storage.session` does not access browser storage. The first operation on a backend, such as `Storage.local.get(...)`, obtains that browser storage object and removes stale/expired records from that backend. Session storage is untouched until a session operation runs. Subsequent reads still remove expired requested entries as before. This replaces the previous import-time cleanup.
 

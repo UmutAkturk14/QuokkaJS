@@ -9,6 +9,7 @@
   },
   "include": [
     "tests/types/public-api.ts",
-    "tests/types/event-api.ts"
+    "tests/types/event-api.ts",
+    "tests/types/observer-api.ts"
   ]
 }

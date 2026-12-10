@@ -19,7 +19,8 @@
     "start": "npm run build && node --input-type=module -e \"import('./dist/quokka.es.js')\"",
     "serve": "npx http-server ./dist -o",
     "prepare": "npm run build",
-    "test:package": "npm run build && node scripts/test-package.mjs"
+    "test:package": "npm run build && node scripts/test-package.mjs",
+    "test:observers:browser": "npm run build && node scripts/test-observers-browser.mjs"
   },
   "devDependencies": {
     "@rollup/plugin-typescript": "^12.1.2",
@@ -142,6 +143,16 @@
       "require": {
         "types": "./dist/chrono.d.cts",
         "default": "./dist/chrono.cjs"
+      }
+    },
+    "./observers": {
+      "import": {
+        "types": "./dist/observers.d.ts",
+        "default": "./dist/observers.js"
+      },
+      "require": {
+        "types": "./dist/observers.d.cts",
+        "default": "./dist/observers.cjs"
       }
     }
   }

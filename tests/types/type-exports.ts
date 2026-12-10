@@ -1,3 +1,4 @@
+import type * as Observers from "@type/observers";
 import type { Core as SourceCore } from "@modules/core";
 import type * as Root from "@type";
 import type * as LegacyInterfaces from "@type/interfaces";
@@ -116,4 +117,17 @@ export type EventContractExports = [
   Assert<Equal<Root.ListenerOptions, Events.ListenerOptions>>,
   Assert<Equal<Root.RemovalOptions, Events.RemovalOptions>>,
   Assert<Equal<Root.HandlerRegistration, Events.HandlerRegistration>>,
+];
+
+export type ObserverContractExports = [
+  Assert<Equal<Root.ObserverTargets, Observers.ObserverTargets>>,
+  Assert<Equal<Root.ObserverCleanup, Observers.ObserverCleanup>>,
+  Assert<Equal<Root.VisibilityCallback, Observers.VisibilityCallback>>,
+  Assert<Equal<Root.ResizeCallback, Observers.ResizeCallback>>,
+  Assert<Equal<Root.MutationCallback, Observers.MutationCallback>>,
+  Assert<Equal<Root.VisibilityOptions, Observers.VisibilityOptions>>,
+  Assert<Equal<Root.ResizeOptions, Observers.ResizeOptions>>,
+  Assert<Equal<Root.MutationOptions, Observers.MutationOptions>>,
+  Assert<Equal<Root.ObserverMethods, Observers.ObserverMethods>>,
+  Assert<Equal<typeof Public.Observers, Root.ObserverMethods>>,
 ];

@@ -11,6 +11,7 @@ const entries = {
   utilities: 'src/modules/utilities/index.ts',
   storage: 'src/modules/storage/index.ts',
   chrono: 'src/modules/chrono/index.ts',
+  observers: 'src/modules/observers/index.ts',
 };
 
 export default [

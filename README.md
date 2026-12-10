@@ -77,6 +77,18 @@ Delegated event handlers support dynamic descendants, namespaces, and listener o
 
 ESM and CommonJS module entries include matching declarations. See [package imports and browser requirements](docs/package-imports.md) for all entries, lazy storage access, and package validation.
 
+## Observer helpers
+
+```ts
+import { Observers } from "quokka-toolkit/observers";
+
+const stop = Observers.visibility(document.querySelectorAll(".card"), entry => {
+  if (entry.isIntersecting) entry.target.classList.add("visible");
+}, { once: true });
+```
+
+Call `stop()` when disposing the owning UI. See [observer helpers](docs/modules/observers.md) for resize/mutation callbacks, native options, AbortSignal, and cleanup.
+
 ## **Local Development (For Contributors)**
 
 ### **1. Clone the Repository**
