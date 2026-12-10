@@ -12,6 +12,7 @@ const steps = [
   ['packed package', 'scripts/test-package.mjs'],
   ['form browser checks', 'scripts/test-forms-browser.mjs'],
   ['observer browser checks', 'scripts/test-observers-browser.mjs'],
+  ['geometry and animation browser checks', 'scripts/test-geometry-animations-browser.mjs'],
 ];
 
 for (const [label, ...args] of steps) {

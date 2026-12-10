@@ -31,7 +31,9 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: coverage-node-${{ matrix.node }}
-          path: coverage/
+          name: validation-node-${{ matrix.node }}
+          path: |
+            coverage/
+            test-results/
           if-no-files-found: warn
           retention-days: 14

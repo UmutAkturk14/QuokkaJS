@@ -24,7 +24,8 @@
     "test:observers:browser": "npm run build && node scripts/test-observers-browser.mjs",
     "test:runtime-types": "tsc -p tsconfig.runtime-tests.json",
     "test:coverage": "vitest run --coverage",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "test:geometry:browser": "npm run build && node scripts/test-geometry-animations-browser.mjs"
   },
   "devDependencies": {
     "@rollup/plugin-typescript": "^12.1.2",
