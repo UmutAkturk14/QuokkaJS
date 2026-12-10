@@ -1,6 +1,6 @@
 import { describe, expect, beforeEach, test } from "vitest"
 import { Core, $ } from "@modules/core"
-import { basicChecks, createElement, setDOM } from "@test-helpers/utils"
+import { createElement, setDOM } from "@test-helpers/utils"
 
 describe("Core Module", () => {
   beforeEach(setDOM)
@@ -37,11 +37,12 @@ describe("Core Module", () => {
       })
 
       test('should be able to work with :is', () => {
-
+        expect($(':is(#test, #parent)').map(element => element).length).toBe(2);
       })
 
       test('should be able to work with :not', () => {
-
+        expect($('.child:not(:first-child)').map(element => element).length).toBe(2);
+        expect($('.child:not(:first-child)').first().text()).toBe('Middle');
       })
     })
 
@@ -59,46 +60,33 @@ describe("Core Module", () => {
   })
 
   describe('Function: each()', () => {
-    const $divs: Core = $('div');
-    let count: number = 0;
-
-    test('each() should be a function', () => {
-      expect(typeof $('div').each).toBe('function');
+    test('iterates every current fixture element in order and preserves the chain', () => {
+      const selection = $('div');
+      expect(selection.length).toBe(4);
+      const seen: HTMLElement[] = [];
+      const indexes: number[] = [];
+      expect(selection.each((element, index) => {
+        seen.push(element);
+        indexes.push(index);
+      })).toBe(selection);
+      expect(seen).toEqual(Array.from(document.querySelectorAll('div')));
+      expect(indexes).toEqual([0, 1, 2, 3]);
     });
 
-    test('each() should iterate over all selected elements', () => {
-
-      $divs.each(() => {
-        count++; // Increment count for each iteration
-      });
-
-      // Ensure each() loops over the correct number of divs
-      expect(count).toBe($divs.length);
+    test('passes the current element explicitly to ordinary callbacks', () => {
+      const selection = $('div');
+      const seen: HTMLElement[] = [];
+      selection.each(function visit(element) { seen.push(element); });
+      expect(seen).toHaveLength(4);
+      expect(seen[0]).toBe(selection[0]);
     });
 
-    test('each() should have access to the current element via "this"', () => {
-
-      $divs.each(function (this: HTMLElement) {
-        // "this" should refer to the current element in the loop
-        expect(this).toBe($divs[count]);
-      });
+    test('empty selections invoke no callbacks', () => {
+      let calls = 0;
+      const selection = $('.missing');
+      expect(selection.each(() => { calls++; })).toBe(selection);
+      expect(calls).toBe(0);
     });
-
-    test('each() should correctly pass arguments to the callback function', () => {
-      const $divs: Core = $('div');
-      let passedIndex: number = -1;
-      let passedElement: HTMLElement | null = null;
-
-      $divs.each((element: HTMLElement, index: number): void => {
-        passedIndex = index;
-        passedElement = element;
-      });
-
-      // Ensure the index and element are passed correctly
-      expect(passedIndex).toBeGreaterThanOrEqual(0);
-      expect(passedElement).not.toBeNull();
-    });
-
   });
 
   describe('Function: map()', () => {

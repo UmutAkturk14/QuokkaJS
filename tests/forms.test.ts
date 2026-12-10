@@ -108,7 +108,7 @@ describe("Form serialization", () => {
     doc.body.innerHTML = '<form><input name="value" value="foreign"></form>';
     const form = doc.querySelector("form")!;
     const data = Forms.serialize(form);
-    expect(data).toBeInstanceOf(frame.contentWindow!.FormData);
+    expect(data).toBeInstanceOf(frame.contentDocument!.defaultView!.FormData);
     expect(data.get("value")).toBe("foreign");
     Forms.setField(form, "value", "changed", { emitEvents: true });
     expect(Forms.getField(form, "value")).toBe("changed");

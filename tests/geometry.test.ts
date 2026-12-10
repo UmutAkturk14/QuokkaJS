@@ -1,6 +1,6 @@
 import { describe, expect, beforeEach, test } from "vitest"
 import { $ } from "@modules/core"
-import { basicChecks, setDOM } from "@test-helpers/utils"
+import { setDOM } from "@test-helpers/utils"
 
 describe("Geometry Module", () => {
   beforeEach(setDOM)
