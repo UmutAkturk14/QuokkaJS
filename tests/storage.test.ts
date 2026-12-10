@@ -1,4 +1,4 @@
-import { describe, expect, beforeEach, test } from "vitest";
+import { describe, expect, beforeEach, test, vi } from "vitest";
 import { Storage } from "@modules/storage";
 
 const testKey: string = "testKey";
@@ -81,17 +81,71 @@ describe("Storage", () => {
     expect(Storage.local.has({ name: testKey })).toBe(false);
   });
 
-  test("expired items removed on initialization", () => {
+  test("cleanExpired removes stale entries explicitly", () => {
     const past = Date.now() - 10000;
     // Directly use localStorage to simulate stale expired item
     localStorage.setItem(testKey, JSON.stringify({ value: "foo", expiresAt: past }));
 
-    // Construct a new Storage instance (which calls cleanExpired in constructor)
-    const storage = new (Storage.constructor as any)();
+    Storage.cleanExpired();
 
     expect(localStorage.getItem(testKey)).toBeNull();
   });
 });
 
 
+});
+
+
+describe("Storage initialization boundaries", () => {
+  test("import and API access defer browser globals until an operation", async () => {
+    const localDescriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    const sessionDescriptor = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+    const local = localStorage;
+    const session = sessionStorage;
+    local.clear();
+    session.clear();
+    local.setItem("stale", JSON.stringify({ value: "old", expiresAt: 1 }));
+    session.setItem("stale", JSON.stringify({ value: "old", expiresAt: 1 }));
+    const localAccess = vi.fn(() => local);
+    const sessionAccess = vi.fn(() => session);
+    try {
+      Object.defineProperty(globalThis, "localStorage", { configurable: true, get: localAccess });
+      Object.defineProperty(globalThis, "sessionStorage", { configurable: true, get: sessionAccess });
+      vi.resetModules();
+      const { Storage: isolated } = await import("@modules/storage");
+      const api = isolated.local;
+      expect(localAccess).not.toHaveBeenCalled();
+      expect(sessionAccess).not.toHaveBeenCalled();
+      expect(local.getItem("stale")).not.toBeNull();
+      expect(api.length()).toBe(0);
+      expect(local.getItem("stale")).toBeNull();
+      expect(sessionAccess).not.toHaveBeenCalled();
+      expect(session.getItem("stale")).not.toBeNull();
+      expect(isolated.session.length()).toBe(0);
+      expect(session.getItem("stale")).toBeNull();
+    } finally {
+      if (localDescriptor) Object.defineProperty(globalThis, "localStorage", localDescriptor);
+      if (sessionDescriptor) Object.defineProperty(globalThis, "sessionStorage", sessionDescriptor);
+      local.clear();
+      session.clear();
+    }
+  });
+
+  test("an unavailable session backend does not prevent local operations", async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+    try {
+      Object.defineProperty(globalThis, "sessionStorage", {
+        configurable: true,
+        get() { throw new Error("Session storage denied"); },
+      });
+      vi.resetModules();
+      const { Storage: isolated } = await import("@modules/storage");
+      isolated.local.set({ name: "local-only", value: "works" });
+      expect(isolated.local.get("local-only")).toBe("works");
+      expect(() => isolated.session.get("anything")).toThrow("Session storage denied");
+      isolated.local.remove({ name: "local-only" });
+    } finally {
+      if (descriptor) Object.defineProperty(globalThis, "sessionStorage", descriptor);
+    }
+  });
 });

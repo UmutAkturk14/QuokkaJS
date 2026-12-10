@@ -52,6 +52,7 @@ export type CompatibilityExports = [
 ];
 
 export type ExtractedCategoryExports = [
+  Assert<Equal<Root.StorageManager, Storage.StorageManager>>,
   Assert<Equal<Root.DataAttributes, Core.DataAttributes>>,
   Assert<Equal<Root.DataUpdates, Core.DataUpdates>>,
   Assert<Equal<Root.CSSProperties, Dom.CSSProperties>>,
@@ -91,6 +92,7 @@ export type ExtractedContractShapes = [
 ];
 
 export type GeneratedContractUsage = [
+  Assert<Equal<typeof Public.Storage, Root.StorageManager>>,
   Assert<Equal<ReturnType<Public.Core["offset"]>, Root.ElementCoordinates>>,
   Assert<Equal<Parameters<Public.Core["append"]>[0], Root.DOMChild>>,
   Assert<Equal<Parameters<Public.Core["pulseGlow"]>[2], Root.GlowColors | undefined>>,

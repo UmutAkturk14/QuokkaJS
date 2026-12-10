@@ -17,19 +17,19 @@ Includes support for:
 
 #### `new QuokkaStorage()`
 
-Creates a new instance and immediately removes all expired items from both `localStorage` and `sessionStorage`. But `QuokkaStorage` is the term used inside the module code to keep things clear. Most of the time a user will simply import it.
+The exported singleton defers browser storage access until an operation is called. The first operation on each backend removes stale/expired entries from that backend. Importing it and accessing `Storage.local` or `Storage.session` do not touch browser globals. See [package imports](../package-imports.md).
 
 **Example:**
 
 ```ts
-import { Storage } from "quokka-js";
+import { Storage } from "quokka-toolkit/storage";
 ```
 
 ---
 
 ### 🧹 `Storage.cleanExpired(): void`
 
-Scans through both `localStorage` and `sessionStorage`, removing any entries that have expired (i.e., their `expiresAt` timestamp is in the past). This function can't be called, it's run automatically when the storage is imported.
+Scans through both `localStorage` and `sessionStorage`, removing any entries that have expired (i.e., their `expiresAt` timestamp is in the past). Call this explicitly to scan both backends; automatic cleanup instead runs on the first operation per backend.
 
 **Returns:** `void`
 

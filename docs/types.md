@@ -47,4 +47,4 @@ Name duplicated shapes and meaningful method inputs/results in their owning cate
 
 The old `types/interfaces.ts` and `types/types.ts` files remain as type-only compatibility re-exports. They contain no definitions and are not entry points for new imports. Existing selector and creation-attribute exports through Core and the package root are preserved.
 
-These source barrels do not add package subpath exports. The published package still exposes its existing root API; independent package imports are tracked in issue #34. Rollup bundles the declarations so consumers do not need source paths or private aliases.
+These source barrels do not add package subpath exports. Public root and module entries are configured separately in package.json; see [package imports](package-imports.md). Rollup bundles the declarations so consumers do not need source paths or private aliases.

@@ -3,6 +3,7 @@ import type {
   WebStorage,
   WebStorageEntry,
   ParsedType,
+  StorageManager,
 } from "@type/storage";
 
 function buildKey(name: string, namespace?: string): string {
@@ -43,26 +44,36 @@ function isDate(value: unknown): value is Date {
 
 /** Namespaced local/session storage with expiring entries and cleanup. */
 class QuokkaStorage {
-  constructor() {
-    this.cleanExpired();
+  private initializedStores = new WeakSet<globalThis.Storage>();
+
+  private cleanStore(store: globalThis.Storage): void {
+    for (let i: number = store.length - 1; i >= 0; i--) {
+      const key: string | null = store.key(i);
+      if (!key) continue;
+      const raw: string | null = store.getItem(key);
+      if (parseStoredValue(raw) === null && raw !== null) {
+        store.removeItem(key);
+      }
+    }
+  }
+
+  private initializeStore(store: globalThis.Storage): globalThis.Storage {
+    if (!this.initializedStores.has(store)) {
+      this.cleanStore(store);
+      this.initializedStores.add(store);
+    }
+    return store;
   }
 
   cleanExpired(): void {
-    [localStorage, sessionStorage].forEach((store) => {
-      for (let i: number = store.length - 1; i >= 0; i--) {
-        const key: string | null = store.key(i);
-        if (!key) continue;
-
-        const raw: string | null = store.getItem(key);
-        const parsed: ParsedType = parseStoredValue(raw);
-        if (parsed === null && raw !== null) {
-          store.removeItem(key);
-        }
-      }
-    });
+    [localStorage, sessionStorage].forEach((store) => this.cleanStore(store));
   }
 
   createWebStorage(store: globalThis.Storage): WebStorage {
+    return this.buildWebStorage(() => store);
+  }
+
+  private buildWebStorage(resolveStore: () => globalThis.Storage): WebStorage {
     // Merge nested objects recursively; replace arrays and scalar values.
     function deepUpdate(
       target: PlainObject,
@@ -94,10 +105,10 @@ class QuokkaStorage {
 
     return {
       get: (key: string): object | ParsedType => {
-        const raw: string | null = store.getItem(key);
+        const raw: string | null = resolveStore().getItem(key);
         const parsed: ParsedType = parseStoredValue(raw);
         if (parsed === null && raw !== null) {
-          store.removeItem(key);
+          resolveStore().removeItem(key);
         }
         return parsed;
       },
@@ -111,12 +122,12 @@ class QuokkaStorage {
           value,
           ...(expires != null ? { expiresAt } : {}),
         });
-        store.setItem(fullKey, record);
+        resolveStore().setItem(fullKey, record);
       },
 
       update: ({ name, value, expires, namespace }: WebStorageEntry): void => {
         const fullKey = buildKey(name, namespace);
-        const raw = store.getItem(fullKey);
+        const raw = resolveStore().getItem(fullKey);
 
         function isPlainObject(value: unknown): value is PlainObject {
           return (
@@ -146,32 +157,32 @@ class QuokkaStorage {
           ...(expires != null ? { expiresAt } : {}),
         });
 
-        store.setItem(fullKey, record);
+        resolveStore().setItem(fullKey, record);
       },
 
       remove: ({ name, namespace }): void => {
         const fullKey: string = buildKey(name, namespace);
-        store.removeItem(fullKey);
+        resolveStore().removeItem(fullKey);
       },
 
-      clear: () => store.clear(),
+      clear: () => resolveStore().clear(),
 
       has: ({ name, namespace }): boolean => {
         return (
-          this.createWebStorage(store).get(buildKey(name, namespace)) !== null
+          this.createWebStorage(resolveStore()).get(buildKey(name, namespace)) !== null
         );
       },
 
-      keys: () => Object.keys(store),
-      values: () => Object.values(store) as string[],
-      entries: () => Object.entries(store) as [string, string][],
-      length: () => store.length,
+      keys: () => Object.keys(resolveStore()),
+      values: () => Object.values(resolveStore()) as string[],
+      entries: () => Object.entries(resolveStore()) as [string, string][],
+      length: () => resolveStore().length,
     };
   }
 
-  local: WebStorage = this.createWebStorage(localStorage);
-  session: WebStorage = this.createWebStorage(sessionStorage);
+  local: WebStorage = this.buildWebStorage(() => this.initializeStore(localStorage));
+  session: WebStorage = this.buildWebStorage(() => this.initializeStore(sessionStorage));
 }
 
-const storage: QuokkaStorage = new QuokkaStorage();
+const storage: StorageManager = new QuokkaStorage();
 export default storage;

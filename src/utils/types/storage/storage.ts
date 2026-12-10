@@ -28,3 +28,10 @@ export interface WebStorage {
 export type ParsedType = string | object | boolean | null;
 
 export type StorageKey = Pick<WebStorageEntry, "name" | "namespace">;
+
+export interface StorageManager {
+  local: WebStorage;
+  session: WebStorage;
+  cleanExpired(): void;
+  createWebStorage(store: globalThis.Storage): WebStorage;
+}
