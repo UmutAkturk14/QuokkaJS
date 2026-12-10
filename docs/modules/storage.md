@@ -7,7 +7,7 @@ Includes support for:
 
 - Namespaced keys
 
-- Automatic removal of expired or corrupted entries
+- Automatic removal of expired Quokka entries
 
 - Typed helper methods (`get`, `set`, `remove`, `clear`, etc.)
 
@@ -29,7 +29,7 @@ import { Storage } from "quokka-toolkit/storage";
 
 ### 🧹 `Storage.cleanExpired(): void`
 
-Scans through both `localStorage` and `sessionStorage`, removing any entries that have expired (i.e., their `expiresAt` timestamp is in the past). Call this explicitly to scan both backends; automatic cleanup instead runs on the first operation per backend.
+Scans through both `localStorage` and `sessionStorage`, removing any entries that have expired (i.e., their `expiresAt` timestamp is in the past). Unrelated native records (including numeric text, JSON null, and malformed JSON) are preserved. Call this explicitly to scan both backends; automatic cleanup instead runs on the first operation per backend.
 
 **Returns:** `void`
 

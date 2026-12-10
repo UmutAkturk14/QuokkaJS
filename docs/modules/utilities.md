@@ -303,3 +303,7 @@ Utilities.base64Decode("aGVsbG8="); // hello
 The `Utilities` class is a catch-all utility module for any project that benefits from concise, reliable helpers for values, timing, detection, and encoding. It’s especially handy in frontend projects but can be adapted for broader JS/TS usage too.
 
 You can also extend this class by subclassing it to add more project-specific methods.
+
+### URL query safety
+
+`parseURL()` stores query parameters in a map without an object prototype, so names such as `constructor` and `__proto__` behave as ordinary keys. The normalized URL sorts query names and re-encodes values with URLSearchParams, preserving encoded separators and repeated values.
