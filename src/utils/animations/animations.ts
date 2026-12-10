@@ -1,5 +1,6 @@
 import type { Core } from "../../modules/core";
-import type { GlowColors } from "../types/interfaces";
+import type { CSSProperties } from "../types/dom";
+import type { GlowColors } from "../types/animations";
 
 function zoomIn(this: Core, duration: number = 600, scale: number = 1.2): Core {
   css.call(this, {
@@ -384,7 +385,7 @@ function visible(this: Core): Core {
 
 function css(
   this: Core,
-  property: string | { [key: string]: string },
+  property: string | CSSProperties,
   value?: string,
   important: boolean | string = false): Core | string {
   if (typeof property === 'string' && value === undefined) {

@@ -1,10 +1,14 @@
-import {
+import type {
   URLMeta,
+  DebouncedFunction,
+  DeviceType,
+  GeoCoordinates,
+  TaskMeasurement,
   ParsedURL,
   ParseURLError,
   QueryParams,
-  PlainObject,
-} from "../../utils/types";
+} from "../../utils/types/utilities";
+import type { PlainObject } from "../../utils/types/shared";
 class Utilities {
   isTruthy(value: unknown): boolean {
     return !!value;
@@ -19,7 +23,7 @@ class Utilities {
     func: (...args: unknown[]) => void,
     delay: number,
     immediate: boolean = false
-  ): ((...args: unknown[]) => void) & { cancel: () => void } {
+  ): DebouncedFunction {
     let timeout: NodeJS.Timeout | null = null;
 
     function debounced(...args: unknown[]): void {
@@ -140,7 +144,7 @@ class Utilities {
     return !this.isMobile() && !this.isTablet();
   }
 
-  getDeviceType(): "mobile" | "tablet" | "desktop" {
+  getDeviceType(): DeviceType {
     if (this.isMobile()) return "mobile";
     if (this.isTablet()) return "tablet";
     return "desktop";
@@ -172,7 +176,7 @@ class Utilities {
     return "Unknown";
   }
 
-  getCurrentCoordinates(): Promise<{ lat: number; lon: number }> {
+  getCurrentCoordinates(): Promise<GeoCoordinates> {
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) {
         reject(new Error("Geolocation not supported"));
@@ -219,7 +223,7 @@ class Utilities {
     return atob(value);
   }
 
-  measureTask(func: () => void): { time: number; result: unknown } {
+  measureTask(func: () => void): TaskMeasurement {
     const start: number = performance.now();
     const result: unknown = func();
     const end: number = performance.now();

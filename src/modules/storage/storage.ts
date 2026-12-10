@@ -1,9 +1,9 @@
-import { PlainObject } from "../../utils/types";
+import type { PlainObject } from "../../utils/types/shared";
 import type {
   WebStorage,
   WebStorageEntry,
   ParsedType,
-} from "../../utils/types/interfaces";
+} from "../../utils/types/storage";
 
 function buildKey(name: string, namespace?: string): string {
   return namespace ? `${namespace}-${name}` : name;
@@ -54,7 +54,7 @@ class QuokkaStorage {
         if (!key) continue;
 
         const raw: string | null = store.getItem(key);
-        const parsed: string | boolean | object | null = parseStoredValue(raw);
+        const parsed: ParsedType = parseStoredValue(raw);
         if (parsed === null && raw !== null) {
           store.removeItem(key);
         }

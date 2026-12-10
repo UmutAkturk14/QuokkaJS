@@ -1,5 +1,5 @@
 import type { Core } from '../core';
-import type { GeometryMethods } from "../../utils/types/interfaces";
+import type { GeometryMethods, ElementCoordinates } from "../../utils/types/geometry";
 
 export const geometry: GeometryMethods = {
   // Basic Box Model
@@ -40,7 +40,7 @@ export const geometry: GeometryMethods = {
   },
 
   // Element Position
-  offset(this: HTMLElement[]) {
+  offset(this: HTMLElement[]): ElementCoordinates {
     const rect: DOMRect = this[0].getBoundingClientRect();
     const docElem: HTMLElement = document.documentElement;
     const scrollTop: number = window.pageYOffset || docElem.scrollTop;
@@ -52,7 +52,7 @@ export const geometry: GeometryMethods = {
     };
   },
 
-  position(this: HTMLElement[]) {
+  position(this: HTMLElement[]): ElementCoordinates {
     const rect: DOMRect = this[0].getBoundingClientRect();
     const parent: HTMLElement = this[0].offsetParent as HTMLElement;
 
