@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const consumer = mkdtempSync(join(tmpdir(), 'quokka-package-'));
 const modules = {
   core: 'Core', dom: 'DOM', events: 'eventManager', geometry: 'geometry',
-  forms: 'Forms', animations: 'css', utilities: 'Utilities', storage: 'Storage', chrono: 'Chrono',
+  observers: 'Observers', forms: 'Forms', animations: 'css', utilities: 'Utilities', storage: 'Storage', chrono: 'Chrono',
 };
 const run = (command, args) => execFileSync(command, args, { cwd: consumer, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
@@ -25,7 +25,7 @@ try {
 
   const checks = `
     const entries = ${JSON.stringify(modules)};
-    for (const name of ['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'screen', 'HTMLElement', 'getComputedStyle', 'Node', 'HTMLFormElement', 'FormData']) {
+    for (const name of ['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'screen', 'HTMLElement', 'getComputedStyle', 'Node', 'HTMLFormElement', 'FormData', 'IntersectionObserver', 'ResizeObserver', 'MutationObserver']) {
       Object.defineProperty(globalThis, name, { configurable: true, get() { throw new Error('Import accessed ' + name); } });
     }
     const root = await load('quokka-toolkit');
@@ -38,6 +38,11 @@ try {
     assert.equal(root.Storage, imported.storage.Storage);
     assert.equal(root.Chrono, imported.chrono.Chrono);
     assert.equal(root.Forms, imported.forms.Forms);
+    assert.equal(root.Observers, imported.observers.Observers);
+    for (const kind of ['visibility', 'resize', 'mutations']) {
+      const stop = imported.observers.Observers[kind]([], () => {});
+      stop(); stop();
+    }
     assert.equal(imported.chrono.Chrono.addMinutes(1, 0).getTime(), 60000);
     assert.equal(imported.utilities.Utilities.isTruthy('yes'), true);
 
@@ -81,9 +86,10 @@ try {
   assert.equal(context.Q.Chrono.addMinutes(1, 0).getTime(), 60000);
 
   const typeConsumer = `
-    import { $, Core, Storage, Chrono, Utilities, Forms as RootForms } from 'quokka-toolkit';
+    import { $, Core, Storage, Chrono, Utilities, Forms as RootForms, Observers as RootObservers } from 'quokka-toolkit';
     import { Core as ModuleCore } from 'quokka-toolkit/core';
     import { Forms } from 'quokka-toolkit/forms';
+    import { Observers, type ObserverCleanup } from 'quokka-toolkit/observers';
     import { DOM } from 'quokka-toolkit/dom';
     import { eventManager, type DelegatedEventHandler } from 'quokka-toolkit/events';
     import { geometry } from 'quokka-toolkit/geometry';
@@ -116,6 +122,16 @@ try {
     // @ts-expect-error no implicit numeric field values
     Forms.setField(form, 'count', 42);
     void [data, populated, valid, parsed];
+    const observers: typeof Observers = RootObservers;
+    const cleanup: ObserverCleanup = observers.visibility(document.querySelectorAll('.target'), entry => {
+      const ratio: number = entry.intersectionRatio;
+      void ratio;
+    }, { once: true, rootMargin: '20px' });
+    observers.resize(document.body, entry => { const width: number = entry.contentRect.width; void width; }, { box: 'border-box' });
+    observers.mutations(document.body, records => { const target: Node = records[0].target; void target; }, { childList: true });
+    cleanup(); cleanup();
+    // @ts-expect-error observer targets are explicit elements rather than selectors
+    observers.visibility('.target', () => {});
     const other: ModuleCore = selection.hide().show();
     const width: number = other.outerWidth(true);
     const date: Date = ModuleChrono.addMinutes(1, 0);
@@ -151,6 +167,7 @@ try {
       }
       if (name !== 'chrono') assert.doesNotMatch(code, /class Chrono/, name + ' bundles Chrono');
       if (name !== 'utilities') assert.doesNotMatch(code, /class Utilities/, name + ' bundles Utilities');
+      if (name !== 'observers') assert.doesNotMatch(code, /const Observers\s*=/, name + ' bundles Observers');
       if (name !== 'forms') assert.doesNotMatch(code, /const Forms\s*=/, name + ' bundles Forms');
       if (name !== 'core') assert.doesNotMatch(code, /class Core/, name + ' bundles Core');
       if (['chrono', 'storage'].includes(name)) {
@@ -169,7 +186,7 @@ try {
     }
   };
   inspect(join(installed, 'dist'));
-  console.log('Packed-package checks passed: all 10 entries in ESM/CommonJS, browser-free imports, lazy storage, Node16/NodeNext/Bundler types, and module isolation.');
+  console.log('Packed-package checks passed: all 11 entries in ESM/CommonJS, browser-free imports, lazy storage, Node16/NodeNext/Bundler types, and module isolation.');
 } finally {
   rmSync(consumer, { recursive: true, force: true });
 }

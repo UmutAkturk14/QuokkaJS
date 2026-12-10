@@ -1,0 +1,165 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Observer browser checks</title>
+<style>body { margin: 0; } .fixture { position: fixed; top: 0; left: 0; }</style>
+<pre id="results" data-status="running">Running</pre>
+<script type="module">
+import { Observers } from '/observers.js';
+
+const results = [];
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+const settle = async () => { for (let i = 0; i < 5; i++) await frame(); };
+const waitFor = async (condition, message) => {
+  const deadline = performance.now() + 3000;
+  while (!condition()) {
+    if (performance.now() > deadline) throw new Error(message);
+    await frame();
+  }
+};
+const fixture = html => {
+  document.querySelectorAll('.fixture').forEach(element => element.remove());
+  const container = document.createElement('div');
+  container.className = 'fixture';
+  container.innerHTML = html;
+  document.body.appendChild(container);
+  return container;
+};
+const test = async (name, check) => {
+  try { await check(); results.push({ name, passed: true }); }
+  catch (error) { results.push({ name, passed: false, error: String(error.stack ?? error) }); }
+};
+
+await test('IntersectionObserver reports actual root-relative visibility and stops on cleanup', async () => {
+  const container = fixture('<div id="root" style="width:200px;height:120px;overflow:auto"><div style="height:200px"></div><div id="target" style="width:80px;height:40px"></div><div style="height:200px"></div></div>');
+  const root = container.querySelector('#root'), target = container.querySelector('#target');
+  const entries = [];
+  const stop = Observers.visibility(target, entry => entries.push(entry), { root, threshold: [0, 0.5, 1] });
+  try {
+    await waitFor(() => entries.some(entry => !entry.isIntersecting), 'Missing initial hidden entry');
+    root.scrollTop = 190;
+    await waitFor(() => entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= 0.99), 'Scrolled target never became visible');
+    const visible = entries.find(entry => entry.isIntersecting);
+    assert(visible instanceof IntersectionObserverEntry && visible.target === target, 'Missing native entry/target');
+    assert(visible.boundingClientRect.width === 80 && visible.rootBounds.height === 120, 'Incorrect native geometry');
+    root.scrollTop = 0;
+    await waitFor(() => entries.at(-1)?.isIntersecting === false, 'Target exit was not reported');
+    stop(); stop();
+    const count = entries.length;
+    root.scrollTop = 190;
+    await settle();
+    assert(entries.length === count, 'Callback arrived after cleanup');
+  } finally { stop(); }
+});
+
+await test('Visibility once ends only the intersecting target and then completes the subscription', async () => {
+  const container = fixture('<div id="root" style="position:relative;width:200px;height:120px;overflow:hidden"><div id="first" style="position:absolute;top:0;width:40px;height:40px"></div><div id="second" style="position:absolute;top:200px;width:40px;height:40px"></div></div>');
+  const root = container.querySelector('#root'), first = container.querySelector('#first'), second = container.querySelector('#second');
+  const entries = [];
+  const stop = Observers.visibility([first, second], entry => entries.push(entry), { root, once: true });
+  try {
+    await waitFor(() => entries.some(entry => entry.target === first && entry.isIntersecting) && entries.some(entry => entry.target === second && !entry.isIntersecting), 'Initial per-target entries missing');
+    first.style.top = '200px';
+    await settle();
+    assert(entries.filter(entry => entry.target === first).length === 1, 'Once target kept reporting exits');
+    second.style.top = '20px';
+    await waitFor(() => entries.some(entry => entry.target === second && entry.isIntersecting), 'Second target was disconnected prematurely');
+    const count = entries.length;
+    first.style.top = '0'; second.style.top = '200px';
+    await settle();
+    assert(entries.length === count, 'Completed once subscription still delivered callbacks');
+  } finally { stop(); }
+});
+
+await test('ResizeObserver preserves native measurements and border-box notifications', async () => {
+  const container = fixture('<div id="target" style="box-sizing:content-box;width:100px;height:50px;padding:4px;border:2px solid"></div>');
+  const target = container.querySelector('#target');
+  const entries = [];
+  const stop = Observers.resize(target, entry => entries.push(entry), { box: 'border-box' });
+  try {
+    await waitFor(() => entries.length, 'Initial resize entry missing');
+    assert(entries[0] instanceof ResizeObserverEntry && entries[0].target === target, 'Missing native resize entry');
+    assert(entries[0].contentRect.width === 100 && entries[0].borderBoxSize[0].inlineSize === 112, 'Incorrect content/border measurements');
+    target.style.borderWidth = '5px';
+    await waitFor(() => entries.at(-1)?.borderBoxSize[0].inlineSize === 118, 'Border-only resize was not reported');
+    assert(entries.at(-1).contentRect.width === 100, 'Content size unexpectedly changed');
+    target.style.width = '140px';
+    await waitFor(() => entries.at(-1)?.contentRect.width === 140, 'Width change was not reported');
+    stop(); stop();
+    const count = entries.length;
+    target.style.width = '180px';
+    await settle();
+    assert(entries.length === count, 'Resize callback arrived after cleanup');
+  } finally { stop(); }
+});
+
+await test('MutationObserver retains native batches, attribute filters, and old values', async () => {
+  const container = fixture('<div id="first" data-state="old"></div><div id="second" data-state="before"></div>');
+  const first = container.querySelector('#first'), second = container.querySelector('#second');
+  const batches = [];
+  const stop = Observers.mutations([first, second], records => batches.push(records), { attributeFilter: ['data-state'], attributeOldValue: true });
+  try {
+    first.setAttribute('data-state', 'new'); second.setAttribute('data-state', 'after'); first.setAttribute('data-ignore', 'ignored');
+    await waitFor(() => batches.length, 'Mutation batch missing');
+    assert(batches.length === 1 && batches[0].length === 2, 'Native batching/filtering was not preserved');
+    assert(batches[0][0] instanceof MutationRecord && batches[0][0].target === first, 'Missing native mutation record');
+    assert(batches[0][0].oldValue === 'old' && batches[0][1].oldValue === 'before', 'Old attribute values missing');
+    stop();
+    first.setAttribute('data-state', 'later');
+    await settle();
+    assert(batches.length === 1, 'Mutation callback arrived after cleanup');
+  } finally { stop(); }
+});
+
+await test('Default mutation observation covers nested children and cleanup discards queued records', async () => {
+  const container = fixture('<div id="root"><section></section></div>');
+  const root = container.querySelector('#root');
+  const batches = [];
+  const stop = Observers.mutations(root, records => batches.push(records));
+  root.querySelector('section').appendChild(document.createElement('b'));
+  await waitFor(() => batches.length, 'Default subtree child-list record missing');
+  assert(batches[0][0].target === root.querySelector('section'), 'Default subtree target incorrect');
+  root.appendChild(document.createElement('span'));
+  stop(); stop();
+  await settle();
+  assert(batches.length === 1, 'Queued mutation records survived cleanup');
+});
+
+await test('Abort ends intersection, resize, and mutation subscriptions together', async () => {
+  const container = fixture('<div id="target" style="width:80px;height:40px"></div>');
+  const target = container.querySelector('#target'), controller = new AbortController();
+  const seen = { visibility: 0, resize: 0, mutations: 0 };
+  const stops = [
+    Observers.visibility(target, () => seen.visibility++, { signal: controller.signal }),
+    Observers.resize(target, () => seen.resize++, { signal: controller.signal }),
+    Observers.mutations(target, () => seen.mutations++, { signal: controller.signal }),
+  ];
+  try {
+    await waitFor(() => seen.visibility && seen.resize, 'Initial observer deliveries missing');
+    target.appendChild(document.createElement('b'));
+    await waitFor(() => seen.mutations, 'Initial mutation delivery missing');
+    controller.abort();
+    const before = JSON.stringify(seen);
+    target.style.width = '120px'; target.style.display = 'none'; target.appendChild(document.createElement('span'));
+    await settle();
+    assert(JSON.stringify(seen) === before, 'Callbacks survived abort');
+  } finally { stops.forEach(stop => { stop(); stop(); }); }
+});
+
+await test('Native observation failures disconnect previously registered targets', async () => {
+  const container = fixture('<div></div>');
+  const root = container.querySelector('div');
+  let calls = 0, rejected = false;
+  try { Observers.mutations([root, {}], () => calls++, { childList: true }); }
+  catch (error) { rejected = error instanceof TypeError; }
+  assert(rejected, 'Invalid native target was not rejected');
+  root.appendChild(document.createElement('b'));
+  await settle();
+  assert(calls === 0, 'Partial observer registration leaked after failure');
+});
+
+const passed = results.filter(result => result.passed).length;
+const output = document.getElementById('results');
+output.dataset.status = passed === results.length ? 'passed' : 'failed';
+output.textContent = JSON.stringify({ passed, total: results.length, results });
+</script>

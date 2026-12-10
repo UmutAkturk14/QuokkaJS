@@ -20,7 +20,8 @@
     "serve": "npx http-server ./dist -o",
     "prepare": "npm run build",
     "test:package": "npm run build && node scripts/test-package.mjs",
-    "test:forms:browser": "npm run build && node scripts/test-forms-browser.mjs"
+    "test:forms:browser": "npm run build && node scripts/test-forms-browser.mjs",
+    "test:observers:browser": "npm run build && node scripts/test-observers-browser.mjs"
   },
   "devDependencies": {
     "@rollup/plugin-typescript": "^12.1.2",
@@ -153,6 +154,16 @@
       "require": {
         "types": "./dist/forms.d.cts",
         "default": "./dist/forms.cjs"
+      }
+    },
+    "./observers": {
+      "import": {
+        "types": "./dist/observers.d.ts",
+        "default": "./dist/observers.js"
+      },
+      "require": {
+        "types": "./dist/observers.d.cts",
+        "default": "./dist/observers.cjs"
       }
     }
   }

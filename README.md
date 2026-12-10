@@ -92,6 +92,18 @@ if (form) {
 
 See [form utilities](docs/modules/forms.md) for native serialization, explicit field parsing, setter events, validation, and focused browser tests.
 
+## Observer helpers
+
+```ts
+import { Observers } from "quokka-toolkit/observers";
+
+const stop = Observers.visibility(document.querySelectorAll(".card"), entry => {
+  if (entry.isIntersecting) entry.target.classList.add("visible");
+}, { once: true });
+```
+
+Call `stop()` when disposing the owning UI. See [observer helpers](docs/modules/observers.md) for resize/mutation callbacks, native options, AbortSignal, and cleanup.
+
 ## **Local Development (For Contributors)**
 
 ### **1. Clone the Repository**

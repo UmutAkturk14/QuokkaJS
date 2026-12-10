@@ -1,3 +1,4 @@
+import type * as Observers from "@type/observers";
 import type * as Forms from "@type/forms";
 import type { Core as SourceCore } from "@modules/core";
 import type * as Root from "@type";
@@ -133,4 +134,17 @@ export type FormContractExports = [
   Assert<Equal<Root.FormValidationResult, Forms.FormValidationResult>>,
   Assert<Equal<Root.FormMethods, Forms.FormMethods>>,
   Assert<Equal<typeof Public.Forms, Forms.FormMethods>>,
+];
+
+export type ObserverContractExports = [
+  Assert<Equal<Root.ObserverTargets, Observers.ObserverTargets>>,
+  Assert<Equal<Root.ObserverCleanup, Observers.ObserverCleanup>>,
+  Assert<Equal<Root.VisibilityCallback, Observers.VisibilityCallback>>,
+  Assert<Equal<Root.ResizeCallback, Observers.ResizeCallback>>,
+  Assert<Equal<Root.MutationCallback, Observers.MutationCallback>>,
+  Assert<Equal<Root.VisibilityOptions, Observers.VisibilityOptions>>,
+  Assert<Equal<Root.ResizeOptions, Observers.ResizeOptions>>,
+  Assert<Equal<Root.MutationOptions, Observers.MutationOptions>>,
+  Assert<Equal<Root.ObserverMethods, Observers.ObserverMethods>>,
+  Assert<Equal<typeof Public.Observers, Root.ObserverMethods>>,
 ];
