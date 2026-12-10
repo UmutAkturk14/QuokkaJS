@@ -1,19 +1,19 @@
 import { eventManager } from "../eventManager";
 import { DOM } from "../dom";
 import { geometry } from "../geometry";
-import type { DOMMethods, GeometryMethods } from "../../utils/types";
+import type { EventMethods } from "../../utils/types/events";
+import type { DOMMethods, CSSProperties } from "../../utils/types/dom";
+import type { GeometryMethods } from "../../utils/types/geometry";
+import type { SelectorInput, CreationAttributes, DataAttributes, DataUpdates } from "../../utils/types/core";
 
-export type SelectorInput = string | HTMLElement | HTMLElement[];
-export type CreationAttributes = Record<string, string>;
-
-type EventMethods = typeof eventManager;
+export type { SelectorInput, CreationAttributes } from "../../utils/types/core";
 
 // These signatures describe the methods installed by the runtime dispatcher.
 interface Core extends Omit<DOMMethods, "css">,
   Omit<GeometryMethods, "scrollTop" | "scrollLeft">, EventMethods {
   css(property: string): string;
   css(property: string, value: string, important?: boolean | string): Core;
-  css(properties: Record<string, string>): Core;
+  css(properties: CSSProperties): Core;
   scrollTop(): number;
   scrollTop(value: number): Core;
   scrollLeft(): number;
@@ -97,20 +97,20 @@ class Core {
     });
   }
 
-  data(): Record<string, string | undefined> | this;
+  data(): DataAttributes | this;
   data(name: string): string | undefined;
   data(name: string, value: string | null): this;
-  data(values: Record<string, string | null>): this;
+  data(values: DataUpdates): this;
   data(
-    name?: string | Record<string, string | null>,
+    name?: string | DataUpdates,
     value?: string | null
-  ): string | undefined | this | Record<string, string | undefined> {
+  ): string | undefined | this | DataAttributes {
     if (!this.exists()) return typeof name === "string" && value === undefined ? undefined : this;
 
     const firstElement: HTMLElement = this.elements[0];
 
     if (name === undefined) {
-      const dataAttributes: Record<string, string | undefined> = {};
+      const dataAttributes: DataAttributes = {};
       Array.from(firstElement.attributes).forEach((attr: Attr) => {
         if (attr.name.startsWith("data-")) {
           const key: string = attr.name.replace("data-", "");

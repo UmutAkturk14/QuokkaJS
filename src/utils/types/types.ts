@@ -1,11 +1,4 @@
-export type HandlerEntry = {
-  event: string;
-  namespace?: string;
-  callback: EventListener;
-};
-
-export type QueryParams = {
-  [key: string]: string | string[];
-};
-
-export type PlainObject = { [key: string]: any };
+// Compatibility exports; add new definitions to their module category.
+export type { HandlerEntry } from "./events";
+export type { QueryParams } from "./utilities";
+export type { PlainObject } from "./shared";

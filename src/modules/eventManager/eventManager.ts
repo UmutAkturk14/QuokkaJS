@@ -1,5 +1,5 @@
 import type { Core } from "../core";
-import type { HandlerEntry } from "../../utils/types";
+import type { HandlerEntry, EventMethods } from "../../utils/types/events";
 
 
 const handlerMap: WeakMap<HTMLElement, HandlerEntry[]> = new WeakMap();
@@ -9,12 +9,7 @@ function parseEvent(eventWithNamespace: string): { event: string; namespace?: st
   return { event, namespace };
 }
 
-export const eventManager: {
-  on(this: Core, event: string, callback: EventListener): Core;
-  off(this: Core, event: string, callback?: EventListener): Core;
-  once(this: Core, event: string, callback: EventListener): Core;
-  trigger(this: Core, event: string, detail?: unknown): Core;
-} = {
+export const eventManager: EventMethods = {
   on(this: Core, eventWithNS: string, callback: EventListener): Core {
     const { event, namespace } = parseEvent(eventWithNS);
     this.elements.forEach((el: HTMLElement) => {

@@ -1,0 +1,104 @@
+import type * as Root from "../../src/utils/types";
+import type * as LegacyInterfaces from "../../src/utils/types/interfaces";
+import type * as LegacyTypes from "../../src/utils/types/types";
+import type * as Public from "../../dist/main";
+import type * as Core from "../../src/utils/types/core";
+import type * as Dom from "../../src/utils/types/dom";
+import type * as Animations from "../../src/utils/types/animations";
+import type * as Geometry from "../../src/utils/types/geometry";
+import type * as Events from "../../src/utils/types/events";
+import type * as Storage from "../../src/utils/types/storage";
+import type * as Utilities from "../../src/utils/types/utilities";
+import type * as Shared from "../../src/utils/types/shared";
+
+import type * as Chrono from "../../src/utils/types/chrono";
+
+type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends
+  (<T>() => T extends B ? 1 : 2) ? true : false;
+type Assert<T extends true> = T;
+
+export type CategoryExports = [
+  Assert<Equal<Root.SelectorInput, Core.SelectorInput>>,
+  Assert<Equal<Root.CreationAttributes, Core.CreationAttributes>>,
+  Assert<Equal<Root.DOMMethods, Dom.DOMMethods>>,
+  Assert<Equal<Root.GlowColors, Animations.GlowColors>>,
+  Assert<Equal<Root.GeometryMethods, Geometry.GeometryMethods>>,
+  Assert<Equal<Root.HandlerEntry, Events.HandlerEntry>>,
+  Assert<Equal<Root.WebStorageEntry, Storage.WebStorageEntry>>,
+  Assert<Equal<Root.WebStorage, Storage.WebStorage>>,
+  Assert<Equal<Root.ParsedType, Storage.ParsedType>>,
+  Assert<Equal<Root.QueryParams, Utilities.QueryParams>>,
+  Assert<Equal<Root.URLMeta, Utilities.URLMeta>>,
+  Assert<Equal<Root.ParsedURL, Utilities.ParsedURL>>,
+  Assert<Equal<Root.ParseURLError, Utilities.ParseURLError>>,
+  Assert<Equal<Root.PlainObject, Shared.PlainObject>>,
+];
+
+export type CompatibilityExports = [
+  Assert<Equal<Root.SelectorInput, Public.SelectorInput>>,
+  Assert<Equal<Root.CreationAttributes, Public.CreationAttributes>>,
+  Assert<Equal<Root.DOMMethods, LegacyInterfaces.DOMMethods>>,
+  Assert<Equal<Root.GlowColors, LegacyInterfaces.GlowColors>>,
+  Assert<Equal<Root.GeometryMethods, LegacyInterfaces.GeometryMethods>>,
+  Assert<Equal<Root.HandlerEntry, LegacyTypes.HandlerEntry>>,
+  Assert<Equal<Root.WebStorageEntry, LegacyInterfaces.WebStorageEntry>>,
+  Assert<Equal<Root.WebStorage, LegacyInterfaces.WebStorage>>,
+  Assert<Equal<Root.ParsedType, LegacyInterfaces.ParsedType>>,
+  Assert<Equal<Root.QueryParams, LegacyTypes.QueryParams>>,
+  Assert<Equal<Root.URLMeta, LegacyInterfaces.URLMeta>>,
+  Assert<Equal<Root.ParsedURL, LegacyInterfaces.ParsedURL>>,
+  Assert<Equal<Root.ParseURLError, LegacyInterfaces.ParseURLError>>,
+  Assert<Equal<Root.PlainObject, LegacyTypes.PlainObject>>,
+];
+
+export type ExtractedCategoryExports = [
+  Assert<Equal<Root.DataAttributes, Core.DataAttributes>>,
+  Assert<Equal<Root.DataUpdates, Core.DataUpdates>>,
+  Assert<Equal<Root.CSSProperties, Dom.CSSProperties>>,
+  Assert<Equal<Root.DOMChild, Dom.DOMChild>>,
+  Assert<Equal<Root.DirectionalFadeType, Animations.DirectionalFadeType>>,
+  Assert<Equal<Root.ElementCoordinates, Geometry.ElementCoordinates>>,
+  Assert<Equal<Root.EventMethods, Events.EventMethods>>,
+  Assert<Equal<Root.StorageKey, Storage.StorageKey>>,
+  Assert<Equal<Root.DateInput, Chrono.DateInput>>,
+  Assert<Equal<Root.TimeUnit, Chrono.TimeUnit>>,
+  Assert<Equal<Root.ExpiryOptions, Chrono.ExpiryOptions>>,
+  Assert<Equal<Root.ExpiryDiff, Chrono.ExpiryDiff>>,
+  Assert<Equal<Root.DebouncedFunction, Utilities.DebouncedFunction>>,
+  Assert<Equal<Root.TaskMeasurement, Utilities.TaskMeasurement>>,
+  Assert<Equal<Root.DeviceType, Utilities.DeviceType>>,
+  Assert<Equal<Root.GeoCoordinates, Utilities.GeoCoordinates>>,
+];
+
+export type ExtractedContractShapes = [
+  Assert<Equal<Root.DirectionalFadeType, "fade" | "slide">>,
+  Assert<Equal<Root.CSSProperties, Record<string, string>>>,
+  Assert<Equal<Root.DOMChild, string | HTMLElement | Public.Core>>,
+  Assert<Equal<Root.DataAttributes, Record<string, string | undefined>>>,
+  Assert<Equal<Root.DataUpdates, Record<string, string | null>>>,
+  Assert<Equal<Root.ElementCoordinates, { top: number; left: number }>>,
+  Assert<Equal<Root.StorageKey, Pick<Root.WebStorageEntry, "name" | "namespace">>>,
+  Assert<Equal<Root.DateInput, number | Date>>,
+  Assert<Equal<Root.TimeUnit, "ms" | "seconds" | "minutes" | "hours" | "days">>,
+  Assert<Equal<Root.ExpiryOptions, { minutes?: number; hours?: number; days?: number; weeks?: number }>>,
+  Assert<Equal<Root.ExpiryDiff, {
+    diff: number; isExpired: boolean; days: number; hours: number; minutes: number; seconds: number;
+  }>>,
+  Assert<Equal<Root.DebouncedFunction, ((...args: unknown[]) => void) & { cancel: () => void }>>,
+  Assert<Equal<Root.DeviceType, "mobile" | "tablet" | "desktop">>,
+  Assert<Equal<Root.GeoCoordinates, { lat: number; lon: number }>>,
+  Assert<Equal<Root.TaskMeasurement, { time: number; result: unknown }>>,
+];
+
+export type GeneratedContractUsage = [
+  Assert<Equal<ReturnType<Public.Core["offset"]>, Root.ElementCoordinates>>,
+  Assert<Equal<Parameters<Public.Core["append"]>[0], Root.DOMChild>>,
+  Assert<Equal<Parameters<Public.Core["pulseGlow"]>[2], Root.GlowColors | undefined>>,
+  Assert<Equal<Parameters<Public.Core["directionalFade"]>[1], Root.DirectionalFadeType>>,
+  Assert<Equal<Parameters<typeof Public.Chrono.setExpiryFromNow>[0], Root.ExpiryOptions | undefined>>,
+  Assert<Equal<ReturnType<typeof Public.Chrono.getExpiryDiff>, Root.ExpiryDiff>>,
+  Assert<Equal<ReturnType<typeof Public.Utilities.debounce>, Root.DebouncedFunction>>,
+  Assert<Equal<ReturnType<typeof Public.Utilities.getDeviceType>, Root.DeviceType>>,
+  Assert<Equal<ReturnType<typeof Public.Utilities.getCurrentCoordinates>, Promise<Root.GeoCoordinates>>>,
+  Assert<Equal<ReturnType<typeof Public.Utilities.measureTask>, Root.TaskMeasurement>>,
+];

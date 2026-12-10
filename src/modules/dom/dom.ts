@@ -1,5 +1,5 @@
 import type { Core } from "../core";
-import type { DOMMethods } from "../../utils/types";
+import type { DOMMethods, DOMChild } from "../../utils/types/dom";
 import * as animations from '../../utils/animations';
 import * as advancedAnimations from '../../utils/animations';
 
@@ -39,7 +39,7 @@ const { directionalFade } = advancedAnimations;
 
 function insertAt(
   this: Core,
-  child: string | HTMLElement | Core,
+  child: DOMChild,
   position: 'append' | 'prepend' | 'before' | 'after' | 'replace'
 ): Core {
   if (typeof child === 'string') {
@@ -107,19 +107,19 @@ function insertAt(
   return this;
 }
 
-function append(this: Core, child: string | HTMLElement | Core): Core {
+function append(this: Core, child: DOMChild): Core {
   return insertAt.call(this, child, 'append');
 }
 
-function prepend(this: Core, child: string | HTMLElement | Core): Core {
+function prepend(this: Core, child: DOMChild): Core {
   return insertAt.call(this, child, 'prepend');
 }
 
-function before(this: Core, child: string | HTMLElement | Core): Core {
+function before(this: Core, child: DOMChild): Core {
   return insertAt.call(this, child, 'before');
 }
 
-function after(this: Core, child: string | HTMLElement | Core): Core {
+function after(this: Core, child: DOMChild): Core {
   return insertAt.call(this, child, 'after');
 }
 

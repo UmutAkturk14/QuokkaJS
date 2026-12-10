@@ -1,3 +1,4 @@
+import type { DirectionalFadeType } from "../types/animations";
 import type { Core } from "../../modules/core";
 
 const DEFAULT_DIRECTIONAL_FADE_SELECTOR: string = `
@@ -10,7 +11,7 @@ const DEFAULT_DIRECTIONAL_FADE_SELECTOR: string = `
 function directionalFade(
   this: Core,
   scrollUpFade: boolean = false,
-  animationType: 'fade' | 'slide' = 'fade',
+  animationType: DirectionalFadeType = 'fade',
   selectors: string = DEFAULT_DIRECTIONAL_FADE_SELECTOR,
 ): Core {
   const style: HTMLStyleElement = document.createElement('style');
