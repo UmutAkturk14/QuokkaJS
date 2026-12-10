@@ -1,9 +1,6 @@
 import type { Core } from "../../modules/core";
 import { QueryParams } from "./types";
 
-/**
- * DOM module interfaces
- */
 export interface DOMMethods {
   css(
     this: Core,
@@ -65,10 +62,6 @@ export interface GlowColors {
   textShadowPulse: string;
 }
 
-/**
- * Geometry module interfaces
- */
-
 export interface GeometryMethods {
   // Basic Box Model
   width(): number;
@@ -97,32 +90,25 @@ export interface GeometryMethods {
   rect(): DOMRect;
 }
 
-/**
- * Storage module interfaces
- */
-
 export interface WebStorageEntry {
   name: string;
   value: string | object | boolean;
-  /** Absolute UNIX timestamp (ms) – will become `expiresAt` internally */
+  /** Expiry as a Date or UNIX timestamp in milliseconds; stored as `expiresAt`. */
   expires?: number | Date;
   namespace?: string;
 }
 
 export interface WebStorage {
-  /** Retrieve a value */
   get(params: string): object | ParsedType;
 
-  /** Store a value */
   set(entry: WebStorageEntry): void;
   update(entry: WebStorageEntry): void;
 
-  /** Remove a key */
   remove(params: Pick<WebStorageEntry, "name" | "namespace">): void;
 
   clear(): void;
 
-  /** Convenience: true if key exists and is not expired */
+  /** True if the key exists and has not expired. */
   has(params: Pick<WebStorageEntry, "name" | "namespace">): boolean;
 
   keys(): string[];

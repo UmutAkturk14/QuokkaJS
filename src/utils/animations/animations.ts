@@ -1,11 +1,6 @@
 import type { Core } from "../../modules/core";
 import type { GlowColors } from "../types/interfaces";
 
-
-/**
- * Animation methods
- */
-
 function zoomIn(this: Core, duration: number = 600, scale: number = 1.2): Core {
   css.call(this, {
     'transform': `scale(${scale})`,
@@ -177,7 +172,6 @@ function flip(this: Core, duration: number = 600): Core {
 function slideDown(this: Core, duration: number = 400): Core {
   const finalDuration: number = duration || 400;
 
-  // Set display to block and start from height 0 for sliding down effect
   css.call(this, {
     'display': 'block',
     'height': '0',
@@ -185,15 +179,14 @@ function slideDown(this: Core, duration: number = 400): Core {
     'transition': `height ${finalDuration}ms ease-out`
   });
 
-  // Get the element's original height (height before it's hidden)
   const height: string = `${ this.elements[0].scrollHeight }px`;
 
-  // Set height back to its full height to trigger the slide-down animation
+  // Delay the target height change so the transition can start.
   setTimeout(() => {
     css.call(this, {
-      'height': height // Slide down to original height
+      'height': height
     });
-  }, 10); // Small timeout to trigger the transition
+  }, 10);
 
   return this;
 }
@@ -201,22 +194,21 @@ function slideDown(this: Core, duration: number = 400): Core {
 function slideUp(this: Core, duration: number = 400): Core {
   const finalDuration: number = duration || 400;
 
-  // Set the element's height to the current height for the animation to work
   css.call(this, {
     'transition': `height ${ finalDuration }ms ease-out`,
-    'height': `${ this.elements[0].offsetHeight }px`, // Set initial height
+    'height': `${ this.elements[0].offsetHeight }px`,
     'overflow': 'hidden'
   });
 
-  // Animate the height to 0 to hide the element
+  // Delay the target height change so the transition can start.
   setTimeout(() => {
     css.call(this, {
       'height': '0'
     });
-  }, 10); // Small timeout to trigger the transition
+  }, 10);
 
   setTimeout(() => {
-    css.call(this, 'display', 'none'); // Set display to none after the slide-up animation ends
+    css.call(this, 'display', 'none');
   }, finalDuration);
 
   return this;
@@ -313,18 +305,18 @@ function fadeIn(this: Core, duration: number = 400, useVisibility: boolean = fal
     'transition': `opacity ${finalDuration}ms ease-out`
   });
 
-  // Use visibility or fade-in by changing opacity
+  // Delay the opacity change so the transition can start.
   if (useVisibility) {
     setTimeout(() => {
       css.call(this, {
         'visibility': 'visible',
         'opacity': '1'
       });
-    }, 10); // Add a small delay to trigger the opacity transition
+    }, 10);
   } else {
     setTimeout(() => {
       css.call(this, {
-        'opacity': '1' // Fade in by changing opacity
+        'opacity': '1'
       });
     }, 10);
   }
@@ -333,10 +325,9 @@ function fadeIn(this: Core, duration: number = 400, useVisibility: boolean = fal
 }
 
 function fadeToggle(this: Core, duration: number = 400, useVisibility: boolean = false): Core {
-  // Check the visibility of the selection as a whole (not individual elements)
+  // Any fully opaque element makes the whole selection fade out.
   const isVisible: boolean = this.elements.some((el: HTMLElement) => getComputedStyle(el).opacity === '1');
 
-  // Apply fadeOut or fadeIn depending on visibility of the selection
   if (isVisible) {
     fadeOut.call(this, duration, useVisibility);
 

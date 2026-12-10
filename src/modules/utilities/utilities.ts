@@ -1,6 +1,3 @@
-/**
- * Utilities module for common helper methods.
- */
 import {
   URLMeta,
   ParsedURL,
@@ -9,17 +6,15 @@ import {
   PlainObject,
 } from "../../utils/types";
 class Utilities {
-  // Check if the given value is truthy
   isTruthy(value: unknown): boolean {
     return !!value;
   }
 
-  // Check if the given value is falsy
   isFalsy(value: unknown): boolean {
     return !value;
   }
 
-  // Debounce function to limit how frequently a function can be invoked
+  // Delay invocation until calls stop; immediate mode invokes on the leading edge.
   debounce(
     func: (...args: unknown[]) => void,
     delay: number,
@@ -50,7 +45,7 @@ class Utilities {
     return debounced;
   }
 
-  // Throttle function to limit how frequently a function can be invoked (at most once every "limit" milliseconds)
+  // Limit invocations to once per interval, retaining a trailing call.
   throttle<T extends unknown[]>(
     func: (...args: T) => void,
     limit: number
@@ -272,7 +267,6 @@ class Utilities {
     try {
       const url = new URL(urlString);
 
-      // Parse query parameters
       const queryParams: QueryParams = {};
       for (const [key, value] of url.searchParams.entries()) {
         if (queryParams[key] === undefined) {
