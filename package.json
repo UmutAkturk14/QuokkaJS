@@ -20,6 +20,7 @@
     "serve": "npx http-server ./dist -o",
     "prepare": "npm run build",
     "test:package": "npm run build && node scripts/test-package.mjs",
+    "test:forms:browser": "npm run build && node scripts/test-forms-browser.mjs",
     "test:observers:browser": "npm run build && node scripts/test-observers-browser.mjs"
   },
   "devDependencies": {
@@ -143,6 +144,16 @@
       "require": {
         "types": "./dist/chrono.d.cts",
         "default": "./dist/chrono.cjs"
+      }
+    },
+    "./forms": {
+      "import": {
+        "types": "./dist/forms.d.ts",
+        "default": "./dist/forms.js"
+      },
+      "require": {
+        "types": "./dist/forms.d.cts",
+        "default": "./dist/forms.cjs"
       }
     },
     "./observers": {

@@ -6,4 +6,5 @@ export { Chrono } from "@modules/chrono";
 export { DOM } from "@modules/dom";
 export { geometry } from "@modules/geometry";
 export { eventManager } from "@modules/eventManager";
+export { Forms } from "@modules/forms";
 export { Observers } from "@modules/observers";

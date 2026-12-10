@@ -1,0 +1,150 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Forms browser checks</title>
+<pre id="results" data-status="running">Running</pre>
+<script type="module">
+import { Forms } from '/forms.js';
+
+const results = [];
+const equal = (actual, expected) => {
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw new Error(`Expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+  }
+};
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const test = async (name, check) => {
+  try { await check(); results.push({ name, passed: true }); }
+  catch (error) { results.push({ name, passed: false, error: String(error.stack ?? error) }); }
+};
+const fixture = html => {
+  document.querySelectorAll('form, [form]').forEach(element => element.remove());
+  const form = document.createElement('form');
+  form.id = 'fixture';
+  form.innerHTML = html;
+  document.body.appendChild(form);
+  return form;
+};
+
+await test('File entries retain names, MIME types, bytes, duplicates, and identity', async () => {
+  const form = fixture('<input name="upload" type="file" multiple>');
+  const control = form.querySelector('input');
+  const transfer = new DataTransfer();
+  const first = new File(['hello'], 'one.txt', { type: 'text/plain', lastModified: 1 });
+  const second = new File([new Uint8Array([0, 1, 255])], 'two.bin', { type: 'application/octet-stream' });
+  transfer.items.add(first);
+  transfer.items.add(second);
+  control.files = transfer.files;
+  const files = Forms.serialize(form).getAll('upload');
+  equal(files.map(file => [file.name, file.type, file.size]), [['one.txt', 'text/plain', 5], ['two.bin', 'application/octet-stream', 3]]);
+  equal(await files[0].text(), 'hello');
+  equal(Array.from(new Uint8Array(await files[1].arrayBuffer())), [0, 1, 255]);
+  const object = Forms.toObject(form);
+  assert(object.upload[0] === first && object.upload[1] === second, 'Object serialization lost file identity');
+  equal(Forms.getField(form, 'upload').map(file => file.name), ['one.txt', 'two.bin']);
+});
+
+await test('File inputs only clear, with events and required validity following native behavior', () => {
+  const form = fixture('<input name="upload" type="file" required>');
+  const control = form.querySelector('input');
+  const transfer = new DataTransfer();
+  transfer.items.add(new File(['data'], 'file.txt'));
+  control.files = transfer.files;
+  assert(Forms.validate(form).valid, 'Selected file should satisfy required');
+  let rejected = false;
+  try { Forms.setField(form, 'upload', 'injected.txt'); } catch (error) { rejected = error instanceof TypeError; }
+  assert(rejected && control.files.length === 1, 'File replacement must fail without mutation');
+  const events = [];
+  for (const type of ['input', 'change']) form.addEventListener(type, event => events.push(event.type));
+  Forms.setField(form, 'upload', null, { emitEvents: true });
+  equal(control.files.length, 0);
+  equal(events, ['input', 'change']);
+  assert(!Forms.validate(form).valid, 'Clearing the required file should invalidate the form');
+  const empty = Forms.serialize(form).get('upload');
+  assert(empty instanceof File && empty.name === '' && empty.size === 0, 'Native empty-file placeholder missing');
+});
+
+await test('Successful controls omit disabled options/unchecked controls and keep repeats', () => {
+  const form = fixture('<select name="choice" multiple><option value="a" selected>A</option><option value="disabled" selected disabled>D</option><optgroup disabled><option value="group" selected>G</option></optgroup><option value="b" selected>B</option></select><input name="no" type="checkbox"><input name="tag" value="x"><input name="tag" value="y"><fieldset disabled><legend><input name="legend" value="yes"></legend><input name="hidden" value="no"></fieldset>');
+  equal(Array.from(Forms.serialize(form)), [['choice', 'a'], ['choice', 'b'], ['tag', 'x'], ['tag', 'y'], ['legend', 'yes']]);
+  equal(Forms.toObject(form).tag, ['x', 'y']);
+});
+
+await test('Submitter ownership, submit buttons, and image coordinates follow FormData', () => {
+  const form = fixture('<button name="action" value="save">Save</button><input type="image" name="image">');
+  equal(Forms.serialize(form).getAll('action'), []);
+  equal(Forms.serialize(form, form.querySelector('button')).getAll('action'), ['save']);
+  const image = Forms.serialize(form, form.querySelector('input'));
+  equal([image.get('image.x'), image.get('image.y')], ['0', '0']);
+  const external = document.createElement('button');
+  external.name = 'action'; external.value = 'external'; external.setAttribute('form', form.id);
+  document.body.appendChild(external);
+  equal(Forms.serialize(form, external).get('action'), 'external');
+  let rejected = false;
+  try { Forms.serialize(form, document.createElement('button')); } catch (error) { rejected = error.name === 'NotFoundError'; }
+  assert(rejected, 'Unrelated submitter should be rejected');
+});
+
+await test('Property-name collisions and prototype keys cannot replace native form operations', () => {
+  const form = fixture('<input name="elements" value="a"><input name="ownerDocument" value="b"><input name="checkValidity" value="c"><input name="reportValidity" value="d"><input name="__proto__" value="e"><input name="constructor" value="f">');
+  const data = Forms.toObject(form);
+  equal(Object.getPrototypeOf(data), null);
+  equal([data.elements, data.ownerDocument, data.__proto__, data.constructor], ['a', 'b', 'e', 'f']);
+  Forms.setField(form, 'elements', 'changed', { emitEvents: true });
+  equal(Forms.getField(form, 'elements'), 'changed');
+  assert(Forms.validate(form).valid && Forms.validate(form, { report: true }).valid, 'Named fields clobbered validation');
+});
+
+await test('Validation returns native field associations, flags, and stable snapshots', () => {
+  const form = fixture('<input name="email" type="email" value="bad"><input name="count" type="number" min="0" step="2" value="3"><input name="ignored" required disabled>');
+  let invalid = 0;
+  form.addEventListener('invalid', event => { invalid++; event.preventDefault(); }, true);
+  const result = Forms.validate(form, { report: true });
+  assert(!result.valid, 'Invalid fields should fail');
+  equal(result.errors.map(error => error.name), ['email', 'count']);
+  assert(result.errors[0].field === form.querySelector('[name=email]'), 'Missing field association');
+  assert(result.errors[0].validity.typeMismatch && result.errors[1].validity.stepMismatch, 'Native validity flags missing');
+  equal(invalid, 2);
+  Forms.populate(form, { email: 'valid@example.com', count: '4' });
+  assert(Forms.validate(form).valid, 'Fixed form should pass');
+  assert(result.errors[0].validity.typeMismatch, 'Previous validity snapshot changed');
+  Forms.setError(form, 'email', '<b>Plain message</b>');
+  equal(Forms.validate(form).errors[0].message, '<b>Plain message</b>');
+  assert(!form.querySelector('b'), 'Error message became HTML');
+  Forms.setError(form, 'email', '');
+  assert(Forms.validate(form).valid, 'Clearing custom error should restore native validity');
+});
+
+await test('Population is text-safe, silent by default, and emits changed-control events in order', () => {
+  const form = fixture('<input name="title" value="same"><textarea name="body"></textarea><input type="radio" name="choice" value="a" checked><input type="radio" name="choice" value="b">');
+  const events = [];
+  for (const type of ['input', 'change']) form.addEventListener(type, event => events.push(`${event.type}:${event.target.name}:${event.target.value}`));
+  const attack = '<img src=x onerror="window.attacked=true">';
+  Forms.populate(form, { title: attack, body: attack });
+  equal(events, []);
+  assert(!form.querySelector('img') && !window.attacked, 'Population injected HTML');
+  Forms.populate(form, { title: attack, choice: 'b' }, { emitEvents: true });
+  equal(events, ['input:choice:a', 'change:choice:a', 'input:choice:b', 'change:choice:b']);
+});
+
+await test('Cross-window forms use native constructors from their owning document', async () => {
+  const frame = document.createElement('iframe');
+  document.body.appendChild(frame);
+  try {
+    const doc = frame.contentDocument;
+    doc.body.innerHTML = '<form><input name="value" value="foreign"></form>';
+    const form = doc.querySelector('form');
+    const data = Forms.serialize(form);
+    assert(data instanceof frame.contentWindow.FormData, 'Wrong FormData realm');
+    let event;
+    form.addEventListener('change', received => { event = received; });
+    Forms.setField(form, 'value', 'new', { emitEvents: true });
+    assert(event instanceof frame.contentWindow.Event, 'Wrong event realm');
+    equal(Forms.getField(form, 'value'), 'new');
+  } finally { frame.remove(); }
+});
+
+const passed = results.filter(result => result.passed).length;
+const output = document.getElementById('results');
+output.dataset.status = passed === results.length ? 'passed' : 'failed';
+output.textContent = JSON.stringify({ passed, total: results.length, results });
+</script>
