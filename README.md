@@ -66,6 +66,15 @@ const items = $(".item");
 items.addClass("active").hide().fadeIn();
 ```
 
+## Individual module imports
+
+```ts
+import { Chrono } from "quokka-toolkit/chrono";
+import { Storage } from "quokka-toolkit/storage";
+```
+
+ESM and CommonJS module entries include matching declarations. See [package imports and browser requirements](docs/package-imports.md) for all entries, lazy storage access, and package validation.
+
 ## **Local Development (For Contributors)**
 
 ### **1. Clone the Repository**

@@ -3,22 +3,23 @@
   "version": "0.1.0",
   "private": false,
   "type": "module",
-  "main": "dist/quokka.cjs.js",
+  "main": "dist/quokka.cjs",
   "module": "dist/quokka.es.js",
   "types": "dist/main.d.ts",
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "rollup --config",
+    "build": "node scripts/clean-dist.mjs && rollup --config",
     "dev": "rollup --config --watch",
     "lint": "eslint . --ext .ts",
     "lint:fix": "eslint . --ext .ts --fix",
     "test": "vitest",
     "test:types": "npm run build && tsc --project tsconfig.type-tests.json && tsc --project tsconfig.package-tests.json",
-    "start": "npm run build && node dist/main.js",
+    "start": "npm run build && node --input-type=module -e \"import('./dist/quokka.es.js')\"",
     "serve": "npx http-server ./dist -o",
-    "prepare": "npm run build"
+    "prepare": "npm run build",
+    "test:package": "npm run build && node scripts/test-package.mjs"
   },
   "devDependencies": {
     "@rollup/plugin-typescript": "^12.1.2",
@@ -54,9 +55,94 @@
   "description": "Quokka JS - A modern modular TypeScript library inspired by jQuery, powered with other various modules.",
   "exports": {
     ".": {
-      "require": "./dist/quokka.cjs.js",
-      "types": "./dist/main.d.ts",
-      "import": "./dist/quokka.es.js"
+      "import": {
+        "types": "./dist/main.d.ts",
+        "default": "./dist/quokka.es.js"
+      },
+      "require": {
+        "types": "./dist/main.d.cts",
+        "default": "./dist/quokka.cjs"
+      }
+    },
+    "./core": {
+      "import": {
+        "types": "./dist/core.d.ts",
+        "default": "./dist/core.js"
+      },
+      "require": {
+        "types": "./dist/core.d.cts",
+        "default": "./dist/core.cjs"
+      }
+    },
+    "./dom": {
+      "import": {
+        "types": "./dist/dom.d.ts",
+        "default": "./dist/dom.js"
+      },
+      "require": {
+        "types": "./dist/dom.d.cts",
+        "default": "./dist/dom.cjs"
+      }
+    },
+    "./events": {
+      "import": {
+        "types": "./dist/events.d.ts",
+        "default": "./dist/events.js"
+      },
+      "require": {
+        "types": "./dist/events.d.cts",
+        "default": "./dist/events.cjs"
+      }
+    },
+    "./geometry": {
+      "import": {
+        "types": "./dist/geometry.d.ts",
+        "default": "./dist/geometry.js"
+      },
+      "require": {
+        "types": "./dist/geometry.d.cts",
+        "default": "./dist/geometry.cjs"
+      }
+    },
+    "./animations": {
+      "import": {
+        "types": "./dist/animations.d.ts",
+        "default": "./dist/animations.js"
+      },
+      "require": {
+        "types": "./dist/animations.d.cts",
+        "default": "./dist/animations.cjs"
+      }
+    },
+    "./utilities": {
+      "import": {
+        "types": "./dist/utilities.d.ts",
+        "default": "./dist/utilities.js"
+      },
+      "require": {
+        "types": "./dist/utilities.d.cts",
+        "default": "./dist/utilities.cjs"
+      }
+    },
+    "./storage": {
+      "import": {
+        "types": "./dist/storage.d.ts",
+        "default": "./dist/storage.js"
+      },
+      "require": {
+        "types": "./dist/storage.d.cts",
+        "default": "./dist/storage.cjs"
+      }
+    },
+    "./chrono": {
+      "import": {
+        "types": "./dist/chrono.d.ts",
+        "default": "./dist/chrono.js"
+      },
+      "require": {
+        "types": "./dist/chrono.d.cts",
+        "default": "./dist/chrono.cjs"
+      }
     }
   }
 }

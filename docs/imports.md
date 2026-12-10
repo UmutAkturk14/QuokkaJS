@@ -32,4 +32,4 @@ The Vitest adapter derives exact-match regular expressions and wildcard replacem
 
 Aliases are internal source conveniences; package consumers use the published package API. Rollup resolves them into bundled JavaScript and declarations. The package-consumer check in `tsconfig.package-tests.json` deliberately has no aliases and checks the built declarations independently. Keep its imports pointing at built output, rather than changing them to source aliases.
 
-Alias-based type organization checks still run separately through `tsconfig.type-tests.json`. Package subpath exports and broader loading checks remain issue #34 work.
+Alias-based type organization checks still run separately through `tsconfig.type-tests.json`. Published module entries and loading checks are described in [package imports](package-imports.md).

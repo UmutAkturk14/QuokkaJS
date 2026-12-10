@@ -64,7 +64,7 @@ previously returned an empty string or undefined and could break chains.
 Run `npm test -- --run` for behavior checks and `npm run test:types` to build the
 package and check its generated declarations against valid and invalid consumer
 calls. The latter validates expected TypeScript errors as well as getter/setter
-return types. Module subpath exports and package loading remain F02 work.
+return types. Run `npm run test:package` for packed module imports and loading checks; see [package imports](../package-imports.md).
 
 ## 🔑 Properties
 

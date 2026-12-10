@@ -1,19 +1,46 @@
 import typescript from '@rollup/plugin-typescript';
 import dts from 'rollup-plugin-dts';
 
+const entries = {
+  main: 'src/main.ts',
+  core: 'src/modules/core/index.ts',
+  dom: 'src/modules/dom/index.ts',
+  events: 'src/modules/eventManager/index.ts',
+  geometry: 'src/modules/geometry/index.ts',
+  animations: 'src/utils/animations/index.ts',
+  utilities: 'src/modules/utilities/index.ts',
+  storage: 'src/modules/storage/index.ts',
+  chrono: 'src/modules/chrono/index.ts',
+};
+
 export default [
   {
-    input: 'src/main.ts',
+    input: entries,
     output: [
-      { file: 'dist/quokka.cjs.js', format: 'cjs', exports: 'named' },
-      { file: 'dist/quokka.es.js', format: 'es', exports: 'named' },
-      { file: 'dist/quokka.iife.js', format: 'iife', name: 'Q' }
+      {
+        dir: 'dist', format: 'es',
+        entryFileNames: ({ name }) => name === 'main' ? 'quokka.es.js' : '[name].js',
+        chunkFileNames: 'chunks/[name]-[hash].js',
+      },
+      {
+        dir: 'dist', format: 'cjs', exports: 'named',
+        entryFileNames: ({ name }) => name === 'main' ? 'quokka.cjs' : '[name].cjs',
+        chunkFileNames: 'chunks/[name]-[hash].cjs',
+      },
     ],
-    plugins: [typescript()]
+    plugins: [typescript()],
   },
   {
-    input: 'src/main.ts',
-    output: { file: 'dist/main.d.ts', format: 'es' },
-    plugins: [dts({ tsconfig: './tsconfig.json' })]
-  }
+    input: entries.main,
+    output: { file: 'dist/quokka.iife.js', format: 'iife', name: 'Q' },
+    plugins: [typescript()],
+  },
+  ...Object.entries(entries).map(([name, input]) => ({
+    input,
+    output: [
+      { file: `dist/${name}.d.ts`, format: 'es' },
+      { file: `dist/${name}.d.cts`, format: 'es' },
+    ],
+    plugins: [dts({ tsconfig: './tsconfig.json' })],
+  })),
 ];
