@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const consumer = mkdtempSync(join(tmpdir(), 'quokka-package-'));
 const modules = {
   core: 'Core', dom: 'DOM', events: 'eventManager', geometry: 'geometry',
-  animations: 'css', utilities: 'Utilities', storage: 'Storage', chrono: 'Chrono',
+  forms: 'Forms', animations: 'css', utilities: 'Utilities', storage: 'Storage', chrono: 'Chrono',
 };
 const run = (command, args) => execFileSync(command, args, { cwd: consumer, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
@@ -25,7 +25,7 @@ try {
 
   const checks = `
     const entries = ${JSON.stringify(modules)};
-    for (const name of ['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'screen', 'HTMLElement', 'getComputedStyle']) {
+    for (const name of ['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'screen', 'HTMLElement', 'getComputedStyle', 'Node', 'HTMLFormElement', 'FormData']) {
       Object.defineProperty(globalThis, name, { configurable: true, get() { throw new Error('Import accessed ' + name); } });
     }
     const root = await load('quokka-toolkit');
@@ -37,6 +37,7 @@ try {
     assert.equal(root.Core, imported.core.Core);
     assert.equal(root.Storage, imported.storage.Storage);
     assert.equal(root.Chrono, imported.chrono.Chrono);
+    assert.equal(root.Forms, imported.forms.Forms);
     assert.equal(imported.chrono.Chrono.addMinutes(1, 0).getTime(), 60000);
     assert.equal(imported.utilities.Utilities.isTruthy('yes'), true);
 
@@ -80,8 +81,9 @@ try {
   assert.equal(context.Q.Chrono.addMinutes(1, 0).getTime(), 60000);
 
   const typeConsumer = `
-    import { $, Core, Storage, Chrono, Utilities } from 'quokka-toolkit';
+    import { $, Core, Storage, Chrono, Utilities, Forms as RootForms } from 'quokka-toolkit';
     import { Core as ModuleCore } from 'quokka-toolkit/core';
+    import { Forms } from 'quokka-toolkit/forms';
     import { DOM } from 'quokka-toolkit/dom';
     import { eventManager, type DelegatedEventHandler } from 'quokka-toolkit/events';
     import { geometry } from 'quokka-toolkit/geometry';
@@ -102,6 +104,18 @@ try {
       .off('.menu', '.item', delegated);
     // @ts-expect-error click events have no key property
     selection.on('click', event => event.key);
+    const form = document.createElement('form');
+    const forms: typeof Forms = RootForms;
+    const data: FormData = forms.serialize(form, new SubmitEvent('submit').submitter);
+    const populated: HTMLFormElement = Forms.populate(form, { title: 'value', agree: true });
+    const valid: boolean = Forms.validate(form).valid;
+    const parsed: number = Forms.parseField(form, 'count', value => {
+      if (typeof value !== 'string') throw new TypeError('Expected count');
+      return Number(value);
+    });
+    // @ts-expect-error no implicit numeric field values
+    Forms.setField(form, 'count', 42);
+    void [data, populated, valid, parsed];
     const other: ModuleCore = selection.hide().show();
     const width: number = other.outerWidth(true);
     const date: Date = ModuleChrono.addMinutes(1, 0);
@@ -137,6 +151,7 @@ try {
       }
       if (name !== 'chrono') assert.doesNotMatch(code, /class Chrono/, name + ' bundles Chrono');
       if (name !== 'utilities') assert.doesNotMatch(code, /class Utilities/, name + ' bundles Utilities');
+      if (name !== 'forms') assert.doesNotMatch(code, /const Forms\s*=/, name + ' bundles Forms');
       if (name !== 'core') assert.doesNotMatch(code, /class Core/, name + ' bundles Core');
       if (['chrono', 'storage'].includes(name)) {
         assert.doesNotMatch(code, /document\.|window\.|getComputedStyle/, name + ' bundles DOM code');
@@ -154,7 +169,7 @@ try {
     }
   };
   inspect(join(installed, 'dist'));
-  console.log('Packed-package checks passed: all 9 entries in ESM/CommonJS, browser-free imports, lazy storage, Node16/NodeNext/Bundler types, and module isolation.');
+  console.log('Packed-package checks passed: all 10 entries in ESM/CommonJS, browser-free imports, lazy storage, Node16/NodeNext/Bundler types, and module isolation.');
 } finally {
   rmSync(consumer, { recursive: true, force: true });
 }

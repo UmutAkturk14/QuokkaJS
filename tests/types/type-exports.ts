@@ -1,3 +1,4 @@
+import type * as Forms from "@type/forms";
 import type { Core as SourceCore } from "@modules/core";
 import type * as Root from "@type";
 import type * as LegacyInterfaces from "@type/interfaces";
@@ -116,4 +117,20 @@ export type EventContractExports = [
   Assert<Equal<Root.ListenerOptions, Events.ListenerOptions>>,
   Assert<Equal<Root.RemovalOptions, Events.RemovalOptions>>,
   Assert<Equal<Root.HandlerRegistration, Events.HandlerRegistration>>,
+];
+
+export type FormContractExports = [
+  Assert<Equal<Root.FormField, Forms.FormField>>,
+  Assert<Equal<Root.ValidatableField, Forms.ValidatableField>>,
+  Assert<Equal<Root.FormFieldValue, Forms.FormFieldValue>>,
+  Assert<Equal<Root.FormFieldInput, Forms.FormFieldInput>>,
+  Assert<Equal<Root.FormValues, Forms.FormValues>>,
+  Assert<Equal<Root.FormObject, Forms.FormObject>>,
+  Assert<Equal<Root.FormSubmitter, Forms.FormSubmitter>>,
+  Assert<Equal<Root.FieldWriteOptions, Forms.FieldWriteOptions>>,
+  Assert<Equal<Root.FormValidationOptions, Forms.FormValidationOptions>>,
+  Assert<Equal<Root.FormValidationError, Forms.FormValidationError>>,
+  Assert<Equal<Root.FormValidationResult, Forms.FormValidationResult>>,
+  Assert<Equal<Root.FormMethods, Forms.FormMethods>>,
+  Assert<Equal<typeof Public.Forms, Forms.FormMethods>>,
 ];
