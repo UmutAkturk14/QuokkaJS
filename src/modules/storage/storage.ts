@@ -41,11 +41,7 @@ function isDate(value: unknown): value is Date {
   return Object.prototype.toString.call(value) === "[object Date]";
 }
 
-/**
- * QuokkaStorage is a utility class for managing web storage (localStorage and sessionStorage).
- * It provides methods to create storage instances, clean expired items, and handle storage entries.
- * It supports namespacing and expiration for stored items.
- */
+/** Namespaced local/session storage with expiring entries and cleanup. */
 class QuokkaStorage {
   constructor() {
     this.cleanExpired();
@@ -67,7 +63,7 @@ class QuokkaStorage {
   }
 
   createWebStorage(store: globalThis.Storage): WebStorage {
-    // Private helper: deep merge two PlainObjects, non-array only
+    // Merge nested objects recursively; replace arrays and scalar values.
     function deepUpdate(
       target: PlainObject,
       updates: PlainObject
@@ -122,7 +118,6 @@ class QuokkaStorage {
         const fullKey = buildKey(name, namespace);
         const raw = store.getItem(fullKey);
 
-        // type guard for PlainObject
         function isPlainObject(value: unknown): value is PlainObject {
           return (
             value !== null && typeof value === "object" && !Array.isArray(value)
@@ -137,14 +132,11 @@ class QuokkaStorage {
           }
         }
 
-        // Decide how to combine:
         let updated: PlainObject | typeof value;
 
         if (isPlainObject(value)) {
-          // Merge if update value is also an object
           updated = deepUpdate(existing, value);
         } else {
-          // Otherwise, just overwrite with the new value
           updated = value;
         }
 

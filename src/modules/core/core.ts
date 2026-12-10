@@ -20,14 +20,11 @@ interface Core extends Omit<DOMMethods, "css">,
   scrollLeft(value: number): Core;
 }
 
-/**
- * Core functionality of the library.
- */
 class Core {
-  [index: number]: HTMLElement; // For array-like behavior
-  elements: HTMLElement[]; // Store the elements
-  eventManager: typeof eventManager; // Event manager reference
-  DOM: DOMMethods; // DOM manipulation reference
+  [index: number]: HTMLElement;
+  elements: HTMLElement[];
+  eventManager: typeof eventManager;
+  DOM: DOMMethods;
   geometry: GeometryMethods;
 
   constructor(selector: SelectorInput, attributes?: CreationAttributes) {
@@ -68,23 +65,20 @@ class Core {
       this.elements = [];
     }
 
-    // Assign eventManager methods to this instance
     this.eventManager = Object.create(eventManager);
     this.DOM = Object.create(DOM);
     this.geometry = Object.create(geometry)
 
-    // Ensure that `this` acts as an array-like object
     if (this.elements.length > 0) {
       this.elements.forEach((el: HTMLElement, index: number) => {
-        this[index] = el; // Assign each element to `this` (acting as an array)
+        this[index] = el;
       });
     }
 
-    // Define the length property to make it read-only
     Object.defineProperty(this, "length", {
       value: this.elements.length,
-      writable: false, // Makes length read-only
-      enumerable: false, // Keeps it from appearing in `for...in`
+      writable: false,
+      enumerable: false,
     });
 
     // Invoke module methods with the proxy as `this`, preserving getters and chains.
@@ -103,7 +97,6 @@ class Core {
     });
   }
 
-  // Get data
   data(): Record<string, string | undefined> | this;
   data(name: string): string | undefined;
   data(name: string, value: string | null): this;
@@ -116,7 +109,6 @@ class Core {
 
     const firstElement: HTMLElement = this.elements[0];
 
-    // If no parameters, return all data attributes
     if (name === undefined) {
       const dataAttributes: Record<string, string | undefined> = {};
       Array.from(firstElement.attributes).forEach((attr: Attr) => {
@@ -128,73 +120,62 @@ class Core {
       return dataAttributes;
     }
 
-    // If name is an object, set/remove multiple data attributes
     if (typeof name === "object") {
       Object.entries(name).forEach(([key, val]: [string, string | null]) => {
         this.elements.forEach((el: HTMLElement) => {
           if (val === null) {
-            el.removeAttribute(`data-${ key }`); // Remove attribute
+            el.removeAttribute(`data-${ key }`);
           } else {
-            el.setAttribute(`data-${ key }`, val); // Set attribute
+            el.setAttribute(`data-${ key }`, val);
           }
         });
       });
       return this;
     }
 
-    // If value is provided
     if (value !== undefined) {
       if (value === null) {
-        this.elements.forEach((el: HTMLElement) => el.removeAttribute(`data-${name}`)); // Remove attribute
+        this.elements.forEach((el: HTMLElement) => el.removeAttribute(`data-${name}`));
       } else {
-        this.elements.forEach((el: HTMLElement) => el.setAttribute(`data-${name}`, value)); // Set attribute
+        this.elements.forEach((el: HTMLElement) => el.setAttribute(`data-${name}`, value));
       }
       return this;
     }
 
-    // Otherwise, return the attribute's value
     return firstElement.getAttribute(`data-${name}`) ?? undefined;
   }
 
-  // Iterate over elements
   each(callback: (el: HTMLElement, index: number) => void): this {
     this.elements.forEach(callback);
     return this;
   }
 
-  // Map elements to a new array
   map<T extends HTMLElement>(callback: (el: HTMLElement, index: number) => T): Core {
     const results: T[] = this.elements.map(callback);
     return new Core(results);
   }
 
-  // Filter elements based on a condition
   filter(callback: (el: HTMLElement, index: number) => boolean): Core {
     return new Core(this.elements.filter(callback));
   }
 
-  // Get the first element
   first(): Core {
     return $(this.elements.length > 0 ? [this.elements[0]] : []);
   }
 
-  // Get the last element
   last(): Core {
     return new Core(this.elements.length ? [this.elements[this.elements.length - 1]] : []);
   }
 
-  // Check if the selection is empty
   isEmpty(): boolean {
 
     return this.elements.length === 0;
   }
 
-  // Check if the selection exists
   exists(): boolean {
     return this.elements.length > 0;
   }
 
-  // Add elements to the selection
   add(selector: string | Core): Core {
     const newElements: HTMLElement[] = selector instanceof Core
       ? selector.elements
@@ -203,7 +184,6 @@ class Core {
     return $([...this.elements, ...newElements]);
   }
 
-  // Remove elements from the selection
   remove(): this {
     this.each((el: HTMLElement) => {
       el.remove();
@@ -221,7 +201,6 @@ class Core {
     return this;
   }
 
-  // Get or set an attribute
   attr(name: string): string;
   attr(name: string, value: string): this;
   attr(name: string, value?: string): this | string {
@@ -237,15 +216,14 @@ class Core {
     return this;
   }
 
-  text(): string; // For getting text
-  text(text: string): this; // For setting text (not accepting null or undefined)
+  text(): string;
+  text(text: string): this;
 
   text(text?: string): string | this {
     if (!this.elements.length) {
       return text === undefined ? "" : this;
     }
 
-    // If text is provided, set it (validate that text is not null or undefined)
     if (text !== undefined) {
       if (text === null) {
         throw new Error("Cannot set text to null or undefined");
@@ -253,10 +231,9 @@ class Core {
       this.elements.forEach((el: HTMLElement) => {
         el.textContent = text;
       });
-      return this; // Return 'this' to support chaining
+      return this;
     }
 
-    // If no text is provided, return the current text content
     return this.elements[0].textContent ?? "";
   }
 
@@ -270,7 +247,7 @@ class Core {
 
   addClass(className: string): this {
     this.each((el: HTMLElement) => el.classList.add(className));
-    return this; // Enable chaining
+    return this;
   }
 
   removeClass(className: string): this {
@@ -329,9 +306,9 @@ class Core {
 
       while (sibling) {
         if (sibling !== el) {
-          siblingElements.push(sibling);  // Push only siblings that are not the current element
+          siblingElements.push(sibling);
         }
-        sibling = sibling.nextElementSibling as HTMLElement | null;  // Move to the next sibling
+        sibling = sibling.nextElementSibling as HTMLElement | null;
       }
     });
 
@@ -400,13 +377,11 @@ class Core {
     return this.elements[0].className;
   }
 
-  // Length of the selected elements
   get length(): number {
     return this.elements.length;
   }
 }
 
-// Exporting a function similar to `jQuery()`
 export function $(selector: SelectorInput, attributes?: CreationAttributes): Core {
   return new Core(selector, attributes);
 }

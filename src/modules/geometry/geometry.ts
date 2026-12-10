@@ -1,13 +1,10 @@
 import type { Core } from '../core';
 import type { GeometryMethods } from "../../utils/types/interfaces";
 
-/**
- * Geometry module implementation for the Core class
- */
 export const geometry: GeometryMethods = {
   // Basic Box Model
   width(this: HTMLElement[]) {
-    return this[0].clientWidth; // Use the first element in the elements array
+    return this[0].clientWidth;
   },
 
   height(this: HTMLElement[]) {
@@ -82,7 +79,7 @@ export const geometry: GeometryMethods = {
   scrollTop(this: Core, value: number): number | Core  {
     if (value !== undefined) {
       this[0].scrollTop = value;
-      return this; // For chainability
+      return this;
     }
     return this[0].scrollTop;
   },
@@ -90,7 +87,7 @@ export const geometry: GeometryMethods = {
   scrollLeft(this: Core, value: number): number | Core  {
     if (value !== undefined) {
       this[0].scrollLeft = value;
-      return this; // For chainability
+      return this;
     }
     return this[0].scrollLeft;
   },

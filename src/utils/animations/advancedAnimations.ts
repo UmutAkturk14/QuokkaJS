@@ -5,19 +5,14 @@ const DEFAULT_DIRECTIONAL_FADE_SELECTOR: string = `
   img, video, figure, picture,
   ul, ol, li,
   blockquote, pre, code, table
-`.replace(/\s+/g, ''); // optional: compress whitespace
+`.replace(/\s+/g, '');
 
-
-/**
- * Animation methods
- */
 function directionalFade(
   this: Core,
   scrollUpFade: boolean = false,
   animationType: 'fade' | 'slide' = 'fade',
   selectors: string = DEFAULT_DIRECTIONAL_FADE_SELECTOR,
 ): Core {
-  // 1. Inject animation styles
   const style: HTMLStyleElement = document.createElement('style');
   style.textContent = {
     fade: `
@@ -41,14 +36,11 @@ function directionalFade(
   }[animationType];
   document.head.appendChild(style);
 
-  // 2. Select elements to animate
   const elements: Element[] = Array.from(this.find(selectors));
 
-  // Class names based on type
   const targetClass: string = animationType + '-target';
   const visibleClass: string = animationType + '-visible';
 
-  // 3. Initial visibility setup
   elements.forEach(el => {
     const rect: DOMRect = el.getBoundingClientRect();
     const inView: boolean = rect.top < window.innerHeight && rect.bottom > 0;
@@ -58,7 +50,6 @@ function directionalFade(
     }
   });
 
-  // 4. Throttle function
   function throttle(fn: (...args: unknown[]) => void, delay: number) {
     let lastCall: number = 0;
     return function (...args: unknown[]) {
@@ -69,7 +60,6 @@ function directionalFade(
     };
   }
 
-  // 5. Scroll logic
   let lastScrollY: number = window.scrollY;
 
   function handleScroll(): void {
@@ -93,7 +83,6 @@ function directionalFade(
     });
   }
 
-  // 6. Attach throttled scroll event
   window.addEventListener('scroll', throttle(handleScroll, 50));
 
   return this;

@@ -37,12 +37,6 @@ const {
 
 const { directionalFade } = advancedAnimations;
 
-
-
-/**
- * Append methods
- */
-
 function insertAt(
   this: Core,
   child: string | HTMLElement | Core,
@@ -129,10 +123,6 @@ function after(this: Core, child: string | HTMLElement | Core): Core {
   return insertAt.call(this, child, 'after');
 }
 
-/**
- * Focus, click, and blur methods
- */
-
 function focus(this: Core): Core {
   return applyMethod.call(this, 'focus');
 }
@@ -153,9 +143,6 @@ function applyMethod(this: Core, method: 'focus' | 'click' | 'blur'): Core {
   });
   return this;
 }
-
-
-
 
 export const DOM: DOMMethods = {
   prepend,

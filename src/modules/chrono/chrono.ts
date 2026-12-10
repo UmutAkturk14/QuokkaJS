@@ -1,6 +1,3 @@
-/**
- * Chrono Module
- */
 export class Chrono {
   static addMinutes(minutes: number, baseDate: number | Date = Date.now()): Date {
     const base: number = baseDate instanceof Date ? baseDate.getTime() : baseDate;
@@ -32,14 +29,12 @@ export class Chrono {
     return new Date(base + ms);
   }
 
-  // 1. isExpired()
   static isExpired(expiryTime: number | Date, baseTime: number | Date = Date.now()): boolean {
     const expiry: number = expiryTime instanceof Date ? expiryTime.getTime() : expiryTime;
     const base: number = baseTime instanceof Date ? baseTime.getTime() : baseTime;
     return base >= expiry;
   }
 
-  // 2. timeLeft() with options for unit
   static timeLeft(
     expiryTime: number | Date,
     unit: 'ms' | 'seconds' | 'minutes' | 'hours' | 'days' = 'ms',
@@ -54,11 +49,10 @@ export class Chrono {
     case 'minutes': return diff / (1000 * 60);
     case 'hours': return diff / (1000 * 60 * 60);
     case 'days': return diff / (1000 * 60 * 60 * 24);
-    default: return diff; // ms
+    default: return diff;
     }
   }
 
-  // 3. expiresInMinutes(), expiresInHours(), expiresInDays()
   static expiresInMinutes(expiryTime: number | Date, baseTime: number | Date = Date.now()): number {
     return Math.floor(this.timeLeft(expiryTime, 'minutes', baseTime));
   }
@@ -71,7 +65,6 @@ export class Chrono {
     return Math.floor(this.timeLeft(expiryTime, 'days', baseTime));
   }
 
-  // 4. setExpiryFromNow() — you can also pass partial options for flexibility
   static setExpiryFromNow(options: { minutes?: number; hours?: number; days?: number; weeks?: number } = {}): Date {
     const now: number = Date.now();
     const minutes: number = options.minutes ?? 0;
@@ -88,7 +81,6 @@ export class Chrono {
     return new Date(now + totalMs);
   }
 
-  // New helper method to get detailed expiry diff info
   static getExpiryDiff(expiryTime: number | Date, baseTime: number | Date = Date.now()):
   { diff: number; isExpired: boolean; days: number; hours: number; minutes: number; seconds: number; } {
     const expiry: number = expiryTime instanceof Date ? expiryTime.getTime() : expiryTime;
@@ -106,7 +98,6 @@ export class Chrono {
     return { diff, isExpired, days, hours, minutes, seconds };
   }
 
-  // 5. formatExpiry() uses getExpiryDiff internally
   static formatExpiry(expiryTime: number | Date, baseTime: number | Date = Date.now()): string {
     const { isExpired, days, hours, minutes, seconds } = this.getExpiryDiff(expiryTime, baseTime);
 
