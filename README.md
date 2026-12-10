@@ -73,6 +73,8 @@ import { Chrono } from "quokka-toolkit/chrono";
 import { Storage } from "quokka-toolkit/storage";
 ```
 
+Delegated event handlers support dynamic descendants, namespaces, and listener options; see [events and delegation](docs/modules/eventManager.md).
+
 ESM and CommonJS module entries include matching declarations. See [package imports and browser requirements](docs/package-imports.md) for all entries, lazy storage access, and package validation.
 
 ## **Local Development (For Contributors)**

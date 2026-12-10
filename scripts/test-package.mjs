@@ -83,7 +83,7 @@ try {
     import { $, Core, Storage, Chrono, Utilities } from 'quokka-toolkit';
     import { Core as ModuleCore } from 'quokka-toolkit/core';
     import { DOM } from 'quokka-toolkit/dom';
-    import { eventManager } from 'quokka-toolkit/events';
+    import { eventManager, type DelegatedEventHandler } from 'quokka-toolkit/events';
     import { geometry } from 'quokka-toolkit/geometry';
     import { css } from 'quokka-toolkit/animations';
     import { Storage as ModuleStorage } from 'quokka-toolkit/storage';
@@ -92,6 +92,16 @@ try {
     const selection: Core = $(document.createElement('div'));
     const moduleStorage: typeof ModuleStorage = Storage;
     const rootStorage: typeof Storage = ModuleStorage;
+    const delegated: DelegatedEventHandler<'click.menu'> = (event, matched) => {
+      const button: number = event.button;
+      const target: Element = matched;
+      void [button, target];
+    };
+    selection.on('click.menu', '.item', delegated, { capture: true })
+      .once('keydown', (event) => { const key: string = event.key; void key; })
+      .off('.menu', '.item', delegated);
+    // @ts-expect-error click events have no key property
+    selection.on('click', event => event.key);
     const other: ModuleCore = selection.hide().show();
     const width: number = other.outerWidth(true);
     const date: Date = ModuleChrono.addMinutes(1, 0);
