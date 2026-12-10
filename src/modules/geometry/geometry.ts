@@ -1,5 +1,5 @@
-import type { Core } from '../core';
-import type { GeometryMethods, ElementCoordinates } from "../../utils/types/geometry";
+import type { Core } from '@modules/core';
+import type { GeometryMethods, ElementCoordinates } from "@type/geometry";
 
 export const geometry: GeometryMethods = {
   // Basic Box Model

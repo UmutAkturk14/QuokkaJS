@@ -1,12 +1,12 @@
-import { eventManager } from "../eventManager";
-import { DOM } from "../dom";
-import { geometry } from "../geometry";
-import type { EventMethods } from "../../utils/types/events";
-import type { DOMMethods, CSSProperties } from "../../utils/types/dom";
-import type { GeometryMethods } from "../../utils/types/geometry";
-import type { SelectorInput, CreationAttributes, DataAttributes, DataUpdates } from "../../utils/types/core";
+import { eventManager } from "@modules/eventManager";
+import { DOM } from "@modules/dom";
+import { geometry } from "@modules/geometry";
+import type { EventMethods } from "@type/events";
+import type { DOMMethods, CSSProperties } from "@type/dom";
+import type { GeometryMethods } from "@type/geometry";
+import type { SelectorInput, CreationAttributes, DataAttributes, DataUpdates } from "@type/core";
 
-export type { SelectorInput, CreationAttributes } from "../../utils/types/core";
+export type { SelectorInput, CreationAttributes } from "@type/core";
 
 // These signatures describe the methods installed by the runtime dispatcher.
 interface Core extends Omit<DOMMethods, "css">,

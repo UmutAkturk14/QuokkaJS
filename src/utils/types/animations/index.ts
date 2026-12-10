@@ -1,1 +1,1 @@
-export type { GlowColors, DirectionalFadeType } from "./animations";
+export type { GlowColors, DirectionalFadeType } from "@type/animations/animations";

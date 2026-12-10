@@ -1,3 +1,3 @@
-export type { QueryParams, URLMeta, ParsedURL, ParseURLError } from "./url";
-export type { DebouncedFunction, TaskMeasurement } from "./functions";
-export type { DeviceType, GeoCoordinates } from "./device";
+export type { QueryParams, URLMeta, ParsedURL, ParseURLError } from "@type/utilities/url";
+export type { DebouncedFunction, TaskMeasurement } from "@type/utilities/functions";
+export type { DeviceType, GeoCoordinates } from "@type/utilities/device";

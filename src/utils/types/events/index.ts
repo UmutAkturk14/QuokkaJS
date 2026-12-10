@@ -1,1 +1,1 @@
-export type { HandlerEntry, EventMethods } from "./events";
+export type { HandlerEntry, EventMethods } from "@type/events/events";

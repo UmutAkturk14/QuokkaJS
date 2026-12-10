@@ -1,1 +1,1 @@
-export { default as Utilities } from "./utilities"
+export { default as Utilities } from "@modules/utilities/utilities"

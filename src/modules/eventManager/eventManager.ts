@@ -1,5 +1,5 @@
-import type { Core } from "../core";
-import type { HandlerEntry, EventMethods } from "../../utils/types/events";
+import type { Core } from "@modules/core";
+import type { HandlerEntry, EventMethods } from "@type/events";
 
 
 const handlerMap: WeakMap<HTMLElement, HandlerEntry[]> = new WeakMap();

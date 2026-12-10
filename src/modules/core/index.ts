@@ -1,2 +1,2 @@
-export { default as Core, $ } from './core';
-export * from './core';
+export { default as Core, $ } from '@modules/core/core';
+export * from '@modules/core/core';

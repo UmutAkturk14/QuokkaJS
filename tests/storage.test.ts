@@ -1,5 +1,5 @@
 import { describe, expect, beforeEach, test } from "vitest";
-import { Storage } from "../src/modules/storage";
+import { Storage } from "@modules/storage";
 
 const testKey: string = "testKey";
 const testNamespace: string = "testNS";

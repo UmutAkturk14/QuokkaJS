@@ -1,2 +1,2 @@
-export * from "./animations"
-export * from "./advancedAnimations"
+export * from "@utils/animations/animations"
+export * from "@utils/animations/advancedAnimations"

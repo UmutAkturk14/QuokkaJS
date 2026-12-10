@@ -1,9 +1,9 @@
-import type { PlainObject } from "../../utils/types/shared";
+import type { PlainObject } from "@type/shared";
 import type {
   WebStorage,
   WebStorageEntry,
   ParsedType,
-} from "../../utils/types/storage";
+} from "@type/storage";
 
 function buildKey(name: string, namespace?: string): string {
   return namespace ? `${namespace}-${name}` : name;

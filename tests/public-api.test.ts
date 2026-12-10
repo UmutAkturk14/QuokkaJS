@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { $, Core } from "../src/main";
-import { $ as internalSelector } from "../src/modules/core";
+import { $, Core } from "@quokka";
+import { $ as internalSelector } from "@modules/core";
 
 describe("Public API", () => {
   beforeEach(() => {

@@ -1,1 +1,1 @@
-export type { SelectorInput, CreationAttributes, DataAttributes, DataUpdates } from "./core";
+export type { SelectorInput, CreationAttributes, DataAttributes, DataUpdates } from "@type/core/core";

@@ -26,11 +26,11 @@ utilities/url.ts   -> utilities/index.ts -> types/index.ts
 Source modules import from the relevant category entry point using `import type`:
 
 ```ts
-import type { WebStorageEntry } from "../../utils/types/storage";
-import type { PlainObject } from "../../utils/types/shared";
+import type { WebStorageEntry } from "@type/storage";
+import type { PlainObject } from "@type/shared";
 ```
 
-Use the relative path appropriate for the importing file until the centralized alias work in issue #40 lands. This organization provides category entry points for that work without adding a separate alias configuration.
+Use `@type` for the root types barrel and `@type/<category>` for category imports. Alias destinations live in `tsconfig.paths.json`; see [import conventions](imports.md).
 
 ## Adding a contract
 

@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@quokka": [
+        "src/main.ts"
+      ],
+      "@modules": [
+        "src/modules/index.ts"
+      ],
+      "@modules/*": [
+        "src/modules/*"
+      ],
+      "@utils": [
+        "src/utils/index.ts"
+      ],
+      "@utils/*": [
+        "src/utils/*"
+      ],
+      "@type": [
+        "src/utils/types/index.ts"
+      ],
+      "@type/*": [
+        "src/utils/types/*"
+      ],
+      "@test-helpers/*": [
+        "tests/helpers/*"
+      ]
+    }
+  }
+}

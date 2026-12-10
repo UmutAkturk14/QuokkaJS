@@ -1,4 +1,4 @@
-import type { DateInput, TimeUnit, ExpiryOptions, ExpiryDiff } from "../../utils/types/chrono";
+import type { DateInput, TimeUnit, ExpiryOptions, ExpiryDiff } from "@type/chrono";
 
 export class Chrono {
   static addMinutes(minutes: number, baseDate: DateInput = Date.now()): Date {

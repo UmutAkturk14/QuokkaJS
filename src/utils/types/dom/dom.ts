@@ -1,6 +1,6 @@
-import type { GlowColors, DirectionalFadeType } from "../animations";
-import type { CSSProperties, DOMChild } from "./inputs";
-import type { Core } from "../../../modules/core";
+import type { GlowColors, DirectionalFadeType } from "@type/animations";
+import type { CSSProperties, DOMChild } from "@type/dom/inputs";
+import type { Core } from "@modules/core";
 
 export interface DOMMethods {
   css(

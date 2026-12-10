@@ -1,1 +1,1 @@
-export type { GeometryMethods, ElementCoordinates } from "./geometry";
+export type { GeometryMethods, ElementCoordinates } from "@type/geometry/geometry";

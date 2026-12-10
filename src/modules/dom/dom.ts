@@ -1,7 +1,7 @@
-import type { Core } from "../core";
-import type { DOMMethods, DOMChild } from "../../utils/types/dom";
-import * as animations from '../../utils/animations';
-import * as advancedAnimations from '../../utils/animations';
+import type { Core } from "@modules/core";
+import type { DOMMethods, DOMChild } from "@type/dom";
+import * as animations from '@utils';
+import * as advancedAnimations from '@utils';
 
 type CoreLike = Pick<Core, "elements">;
 

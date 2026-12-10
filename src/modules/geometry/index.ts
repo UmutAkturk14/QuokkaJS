@@ -1,1 +1,1 @@
-export * from './geometry';
+export * from '@modules/geometry/geometry';

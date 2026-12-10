@@ -1,17 +1,17 @@
-import type * as Root from "../../src/utils/types";
-import type * as LegacyInterfaces from "../../src/utils/types/interfaces";
-import type * as LegacyTypes from "../../src/utils/types/types";
+import type * as Root from "@type";
+import type * as LegacyInterfaces from "@type/interfaces";
+import type * as LegacyTypes from "@type/types";
 import type * as Public from "../../dist/main";
-import type * as Core from "../../src/utils/types/core";
-import type * as Dom from "../../src/utils/types/dom";
-import type * as Animations from "../../src/utils/types/animations";
-import type * as Geometry from "../../src/utils/types/geometry";
-import type * as Events from "../../src/utils/types/events";
-import type * as Storage from "../../src/utils/types/storage";
-import type * as Utilities from "../../src/utils/types/utilities";
-import type * as Shared from "../../src/utils/types/shared";
+import type * as Core from "@type/core";
+import type * as Dom from "@type/dom";
+import type * as Animations from "@type/animations";
+import type * as Geometry from "@type/geometry";
+import type * as Events from "@type/events";
+import type * as Storage from "@type/storage";
+import type * as Utilities from "@type/utilities";
+import type * as Shared from "@type/shared";
 
-import type * as Chrono from "../../src/utils/types/chrono";
+import type * as Chrono from "@type/chrono";
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends
   (<T>() => T extends B ? 1 : 2) ? true : false;

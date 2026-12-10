@@ -1,1 +1,1 @@
-export * from "./dom"
+export * from "@modules/dom/dom"
