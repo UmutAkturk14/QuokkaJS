@@ -20,12 +20,12 @@ export default [
     input: entries,
     output: [
       {
-        dir: 'dist', format: 'es',
+        dir: 'dist', format: 'es', generatedCode: 'es2015',
         entryFileNames: ({ name }) => name === 'main' ? 'quokka.es.js' : '[name].js',
         chunkFileNames: 'chunks/[name]-[hash].js',
       },
       {
-        dir: 'dist', format: 'cjs', exports: 'named',
+        dir: 'dist', format: 'cjs', exports: 'named', generatedCode: 'es2015',
         entryFileNames: ({ name }) => name === 'main' ? 'quokka.cjs' : '[name].cjs',
         chunkFileNames: 'chunks/[name]-[hash].cjs',
       },
@@ -34,7 +34,7 @@ export default [
   },
   {
     input: entries.main,
-    output: { file: 'dist/quokka.iife.js', format: 'iife', name: 'Q' },
+    output: { file: 'dist/quokka.iife.js', format: 'iife', name: 'Q', generatedCode: 'es2015' },
     plugins: [typescript()],
   },
   ...Object.entries(entries).map(([name, input]) => ({

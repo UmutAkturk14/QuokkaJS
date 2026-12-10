@@ -27,6 +27,8 @@ import { Storage } from "quokka-toolkit/storage";
 | `quokka-toolkit/observers` | `Observers` and callback/option/cleanup types |
 | `quokka-toolkit/forms` | `Forms` and form input/result types |
 
+JavaScript output targets ES2020; older engines require consumer-side transpilation. Runtime APIs still depend on the selected operations. See [syntax conventions](TypeScript%20Style%20Guide.md).
+
 Every entry supports ESM `import` and CommonJS `require`, with declarations for each format. TypeScript consumers can use NodeNext, Node16, or Bundler resolution to follow package export conditions.
 
 ```js

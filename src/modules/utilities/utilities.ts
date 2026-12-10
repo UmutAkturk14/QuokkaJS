@@ -26,7 +26,7 @@ class Utilities {
   ): DebouncedFunction {
     let timeout: NodeJS.Timeout | null = null;
 
-    function debounced(...args: unknown[]): void {
+    const debounced = (...args: unknown[]): void => {
       const callNow: boolean = immediate && !timeout;
 
       if (timeout) clearTimeout(timeout);
@@ -37,7 +37,7 @@ class Utilities {
       }, delay);
 
       if (callNow) func(...args);
-    }
+    };
 
     debounced.cancel = (): void => {
       if (timeout) {
@@ -57,7 +57,7 @@ class Utilities {
     let lastFunc: ReturnType<typeof setTimeout>;
     let lastRan: number;
 
-    return function (...args: T) {
+    return (...args: T) => {
       if (!lastRan) {
         func(...args);
         lastRan = Date.now();
@@ -323,7 +323,7 @@ class Utilities {
               .map(([k, v]) => `${k}=${v}`)
               .join("&");
             return `${url.origin}${url.pathname.replace(/\/$/, "")}${
-              sortedParams ? "?" + sortedParams : ""
+              sortedParams ? `?${sortedParams}` : ""
             }`;
           })(),
         },

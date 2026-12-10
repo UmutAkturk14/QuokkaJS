@@ -12,8 +12,8 @@
   "scripts": {
     "build": "node scripts/clean-dist.mjs && rollup --config",
     "dev": "rollup --config --watch",
-    "lint": "eslint . --ext .ts",
-    "lint:fix": "eslint . --ext .ts --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "test": "vitest",
     "test:types": "npm run build && tsc --project tsconfig.type-tests.json && tsc --project tsconfig.package-tests.json",
     "start": "npm run build && node --input-type=module -e \"import('./dist/quokka.es.js')\"",

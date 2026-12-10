@@ -10,7 +10,7 @@ function harness<Entry>() {
     disconnect: ReturnType<typeof vi.fn>;
     emit(entries: Entry[]): void;
   }[] = [];
-  const Constructor = vi.fn(function (callback: (entries: Entry[]) => void, options?: unknown) {
+  const Constructor = vi.fn(function NativeObserverMock(callback: (entries: Entry[]) => void, options?: unknown) {
     const instance = { options, observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn(), emit: callback };
     instances.push(instance);
     return instance;

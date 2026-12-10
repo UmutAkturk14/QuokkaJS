@@ -68,7 +68,7 @@ describe("Core Module", () => {
 
     test('each() should iterate over all selected elements', () => {
 
-      $divs.each(function () {
+      $divs.each(() => {
         count++; // Increment count for each iteration
       });
 

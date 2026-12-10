@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rollup } from 'rollup';
+import ts from 'typescript';
 import { runInNewContext } from 'node:vm';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -80,7 +81,7 @@ try {
 
   const context = {};
   for (const name of ['window', 'document', 'localStorage', 'sessionStorage']) {
-    Object.defineProperty(context, name, { get() { throw new Error('IIFE import accessed ' + name); } });
+    Object.defineProperty(context, name, { get() { throw new Error(`IIFE import accessed ${name}`); } });
   }
   runInNewContext(readFileSync(join(installed, 'dist/quokka.iife.js'), 'utf8'), context);
   assert.equal(context.Q.Chrono.addMinutes(1, 0).getTime(), 60000);
@@ -163,15 +164,15 @@ try {
       const { output } = await bundle.generate({ format: 'es' });
       const code = output.map(chunk => chunk.code ?? '').join('\n');
       if (name !== 'storage') {
-        assert.doesNotMatch(code, /localStorage|sessionStorage|QuokkaStorage/, name + ' bundles storage');
+        assert.doesNotMatch(code, /localStorage|sessionStorage|QuokkaStorage/, `${name} bundles storage`);
       }
-      if (name !== 'chrono') assert.doesNotMatch(code, /class Chrono/, name + ' bundles Chrono');
-      if (name !== 'utilities') assert.doesNotMatch(code, /class Utilities/, name + ' bundles Utilities');
-      if (name !== 'observers') assert.doesNotMatch(code, /const Observers\s*=/, name + ' bundles Observers');
-      if (name !== 'forms') assert.doesNotMatch(code, /const Forms\s*=/, name + ' bundles Forms');
-      if (name !== 'core') assert.doesNotMatch(code, /class Core/, name + ' bundles Core');
+      if (name !== 'chrono') assert.doesNotMatch(code, /class Chrono/, `${name} bundles Chrono`);
+      if (name !== 'utilities') assert.doesNotMatch(code, /class Utilities/, `${name} bundles Utilities`);
+      if (name !== 'observers') assert.doesNotMatch(code, /const Observers\s*=/, `${name} bundles Observers`);
+      if (name !== 'forms') assert.doesNotMatch(code, /const Forms\s*=/, `${name} bundles Forms`);
+      if (name !== 'core') assert.doesNotMatch(code, /class Core/, `${name} bundles Core`);
       if (['chrono', 'storage'].includes(name)) {
-        assert.doesNotMatch(code, /document\.|window\.|getComputedStyle/, name + ' bundles DOM code');
+        assert.doesNotMatch(code, /document\.|window\.|getComputedStyle/, `${name} bundles DOM code`);
       }
     } finally { await bundle.close(); }
   }
@@ -181,7 +182,20 @@ try {
       const path = join(directory, item.name);
       if (item.isDirectory()) inspect(path);
       else if (/\.(?:js|cjs|ts|cts)$/.test(item.name)) {
-        assert.doesNotMatch(readFileSync(path, 'utf8'), /["']@(?:modules|utils|type|quokka)(?:\/|["'])/, path + ' leaks an alias');
+        const text = readFileSync(path, 'utf8');
+        assert.doesNotMatch(text, /["']@(?:modules|utils|type|quokka)(?:\/|["'])/, `${path} leaks an alias`);
+        if (/\.(?:js|cjs)$/.test(item.name)) {
+          const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+          const inspectSyntax = node => {
+            if (ts.isVariableDeclarationList(node)) {
+              const globalBridge = item.name === 'quokka.iife.js' && node.parent === source.statements[0] &&
+                node.declarations.length === 1 && node.declarations[0].name.getText(source) === 'Q';
+              assert.ok(globalBridge || node.flags & (ts.NodeFlags.Let | ts.NodeFlags.Const), `${path} contains downlevel var declarations`);
+            }
+            ts.forEachChild(node, inspectSyntax);
+          };
+          inspectSyntax(source);
+        }
       }
     }
   };

@@ -185,7 +185,7 @@ function slideDown(this: Core, duration: number = 400): Core {
   // Delay the target height change so the transition can start.
   setTimeout(() => {
     css.call(this, {
-      'height': height
+      height
     });
   }, 10);
 

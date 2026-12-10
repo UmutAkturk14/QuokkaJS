@@ -104,6 +104,10 @@ const stop = Observers.visibility(document.querySelectorAll(".card"), entry => {
 
 Call `stop()` when disposing the owning UI. See [observer helpers](docs/modules/observers.md) for resize/mutation callbacks, native options, AbortSignal, and cleanup.
 
+## JavaScript baseline
+
+Published JavaScript uses an ES2020 syntax baseline with modern ESM and CommonJS entries. Older engines need consumer-side transpilation. See the [TypeScript and JavaScript conventions](docs/TypeScript%20Style%20Guide.md) for syntax choices, linting, and the preserved browser-global IIFE binding.
+
 ## **Local Development (For Contributors)**
 
 ### **1. Clone the Repository**
