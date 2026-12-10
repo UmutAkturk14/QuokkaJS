@@ -4,10 +4,8 @@ import { Utilities } from "./modules/utilities";
 import { Storage } from "./modules/storage";
 import { Chrono } from "./modules/chrono/chrono";
 
-// Make $ return Dom instance
-export function $(selector: string): Core {
-  return new Core(selector);
-}
+export { $ } from "./modules/core";
+export type { SelectorInput, CreationAttributes } from "./modules/core";
 
 // Named exports
 export { Core, Utilities, Storage, Chrono };

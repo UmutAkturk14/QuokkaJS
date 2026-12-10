@@ -20,6 +20,52 @@ new Core(selector: string | HTMLElement | HTMLElement[], attributes?: Record<str
 
 Returns a `Proxy` instance of `Core` with access to extended `DOM`, `eventManager`, and `geometry` modules.
 
+## Public factory and return types
+
+Import the canonical factory from the package root:
+
+```ts
+import { $, type SelectorInput, type CreationAttributes } from "quokka-toolkit";
+
+const created = $("<button>", { type: "button", text: "Save" });
+const items = $([document.createElement("div")]);
+items.hide().show().on("click", () => {}).css("color", "red")
+  .attr("title", "Ready").data("state", "ready").scrollTop(20);
+
+const color: string = items.css("color");
+const width: number = items.outerWidth(true); // argument controls margin inclusion
+const position: { top: number; left: number } = items.offset();
+const scroll: number = items.scrollTop();
+```
+
+The root and internal Core exports share the same `$` function. `new Core(...)`
+accepts the same inputs. Creation attributes have string values; `text` sets
+text content. DOM, event, and geometry methods are declared on Core and remain
+available throughout chains. Getters return their values; setters return the
+selection. `get(index)` returns Core, while `get(index, false)` returns an
+HTMLElement or undefined. `html()` and `val()` remain getters only.
+
+### Empty selections
+
+A selector matching nothing returns an empty Core. `exists()` is false and
+`length` is zero. `text()`, `html()`, `val()`, and `attr(name)` return an empty
+string; `data(name)` returns undefined. For compatibility, `data()` returns the
+empty Core rather than a data record. CSS and geometry getters still require a
+first element and throw on empty selections; some animation methods also require
+one. Check `exists()` before using these operations.
+
+Text, attribute, and data setters are no-ops returning the empty selection, as
+are element-iterating DOM/event methods such as `hide()`, `show()`, and `on()`.
+This deliberately regularizes empty `text(value)` and data setter returns, which
+previously returned an empty string or undefined and could break chains.
+
+### Verification
+
+Run `npm test -- --run` for behavior checks and `npm run test:types` to build the
+package and check its generated declarations against valid and invalid consumer
+calls. The latter validates expected TypeScript errors as well as getter/setter
+return types. Module subpath exports and package loading remain F02 work.
+
 ## 🔑 Properties
 
 | Property       | Description                                     |

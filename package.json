@@ -15,6 +15,7 @@
     "lint": "eslint . --ext .ts",
     "lint:fix": "eslint . --ext .ts --fix",
     "test": "vitest",
+    "test:types": "npm run build && tsc --project tsconfig.type-tests.json",
     "start": "npm run build && node dist/main.js",
     "serve": "npx http-server ./dist -o",
     "prepare": "npm run build"
