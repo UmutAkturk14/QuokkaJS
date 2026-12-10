@@ -39,8 +39,8 @@ function directionalFade(
 
   const elements: Element[] = Array.from(this.find(selectors));
 
-  const targetClass: string = animationType + '-target';
-  const visibleClass: string = animationType + '-visible';
+  const targetClass: string = `${animationType}-target`;
+  const visibleClass: string = `${animationType}-visible`;
 
   elements.forEach(el => {
     const rect: DOMRect = el.getBoundingClientRect();
@@ -53,8 +53,8 @@ function directionalFade(
 
   function throttle(fn: (...args: unknown[]) => void, delay: number) {
     let lastCall: number = 0;
-    return function (...args: unknown[]) {
-      const now: number = new Date().getTime();
+    return (...args: unknown[]) => {
+      const now: number = Date.now();
       if (now - lastCall < delay) return;
       lastCall = now;
       return fn(...args);

@@ -64,7 +64,7 @@ try {
   const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
     const id = ++sequence;
     pending.set(id, { resolve, reject });
-    browser.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0');
+    browser.stdio[3].write(`${JSON.stringify({ id, method, params, sessionId })}\0`);
   });
   const timeout = setTimeout(() => { fail(new Error('Observer browser checks timed out')); browser.kill('SIGKILL'); }, 30000);
   try {
